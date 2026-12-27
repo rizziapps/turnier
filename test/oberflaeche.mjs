@@ -24,6 +24,8 @@ try {
   const p = await handy(); await bild(p, "leer");
   // Uhr am iPhone: fester, deckender Streifen über 10px, kein black-translucent (sonst legt iOS einen Schleier darüber)
   ok(await p.evaluate(() => { const o = document.getElementById("oben"), r = o.getBoundingClientRect(), c = getComputedStyle(o); return c.position === "fixed" && r.top === 0 && r.height > 10 && r.width >= innerWidth && /^rgb\(/.test(c.backgroundColor) && !document.querySelector("[content=black-translucent]"); }), "Farbstreifen hinter der Uhr");
+  const drueber = () => [...document.querySelectorAll("body *")].filter(e => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return e.id !== "oben" && c.position === "fixed" && c.visibility !== "hidden" && r.width && r.top < 12 && r.bottom > 0; }).map(e => e.id).join();
+  ok(await p.evaluate(drueber) === "", "nichts Festes über dem Farbstreifen"); await auf(p, "cloud"); ok(await p.evaluate(drueber) === "", "auch nicht mit offener Karte"); await zu(p);
   for (const so of ["0px", "62px"]) ok(await p.evaluate(so => { document.documentElement.style.setProperty("--so", so); const r = document.querySelector("[data-s=cloud]").getBoundingClientRect(), o = document.getElementById("oben").getBoundingClientRect(); document.documentElement.style.removeProperty("--so"); return r.top >= o.bottom; }, so), "Wolke nicht unter dem Farbstreifen " + so);
   ok(await p.isDisabled("[data-a=start]"), "Ohne Teams kein Start"); await auf(p, "tn"); await p.click("#pname");
   for (const n of ["Mia", "Tom", "Jan", "Lea", "Ben", "Ida", "Max", "Zoe"]) { await p.keyboard.type(n); await p.keyboard.press("Enter"); }

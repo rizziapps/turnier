@@ -44,9 +44,9 @@ nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
 nav .on{color:var(--at);font-weight:800}
 h2{font-size:20px;font-weight:800;margin:22px 0 10px}
 /* Karte von unten */
-#dim{position:fixed;inset:0;background:#0009;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+#dim{position:fixed;inset:max(12px,var(--so)) 0 0;background:#0009;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s;z-index:10}
 #sheet{position:fixed;z-index:11;left:0;right:0;bottom:0;max-width:480px;margin:auto;max-height:88dvh;background:var(--bg);border-radius:28px 28px 0 0;display:flex;flex-direction:column;transform:translateY(105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
-.open #dim{opacity:1;pointer-events:auto}.open #sheet{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.open #dim{opacity:1;visibility:visible;transition:opacity .2s}.open #sheet{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 #sh{padding:10px 20px 12px;touch-action:none}#sh::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
 #sh>div{display:flex;align-items:center;gap:12px}#sh b{font-size:22px;font-weight:900;line-height:1.1;display:block}#sh small{font-size:14px;color:var(--mut)}#sh span:nth-child(2){flex:1}
 .x{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
@@ -85,9 +85,9 @@ details>div{padding-bottom:12px}.num{width:92px!important;text-align:center;font
 /* iPhone vom Home-Bildschirm: Platz für Uhr (oben) und Home-Strich (unten). */
 :root{--so:env(safe-area-inset-top,0px);--su:env(safe-area-inset-bottom,0px)}
 /* Uhr oben: Seit iOS 26 legt das iPhone dort einen verschwommenen Schleier hin, außer es findet am oberen Rand ein festes, deckendes Element
-   über die ganze Breite mit MEHR als 10px Höhe — dann malt es die Fläche in dessen Farbe. Nur ohne black-translucent. Quelle:
+   über die ganze Breite mit MEHR als 10px Höhe — dann malt es die Fläche in dessen Farbe. Darüber darf NICHTS Festes liegen, auch nichts Unsichtbares (#dim färbte sie grau). Nur ohne black-translucent. Quelle:
    github.com/rexdotsh/ios-pwa-top-blur. --so ist dabei 0, der Rest rechnet trotzdem damit (ältere Symbole, Safari). */
-#oben{position:fixed;z-index:6;top:0;left:0;right:0;height:max(12px,var(--so));background:var(--a);pointer-events:none}
+#oben{position:fixed;z-index:6;top:0;left:0;right:0;height:max(12px,var(--so));background:var(--a)}
 #app{padding-top:var(--so);padding-bottom:calc(92px + var(--su))}
 .hero{margin-top:calc(-1*var(--so));padding-top:calc(16px + var(--so))}.hero .art{top:calc(var(--so) - 34px)}
 #sheet{max-height:min(88dvh,calc(100dvh - var(--so) - 24px))}#sb{padding-bottom:calc(32px + var(--su))}#toast{bottom:calc(96px + var(--su))}
@@ -99,7 +99,7 @@ details>div{padding-bottom:12px}.num{width:92px!important;text-align:center;font
 <script src="logik.js"></script><script src="cloud.js"></script>
 <script>
 "use strict";
-const FASSUNG = '27.12.2026 h';
+const FASSUNG = '27.12.2026 i';
 /* Gemeinsamer Speicher aller rizziapps-Apps (cloud/ANLEITUNG.md). Leer = nur auf diesem Gerät. */
 const WORKER_URL = window.TEST_URL ?? 'https://speicher.rjtp6r9s9h.workers.dev/';
 const KEY = 'turnier_v1';
