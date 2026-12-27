@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Turnierplaner</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Teams auslosen, Gruppen und K.-o. spielen, nur Ergebnisse eintippen.">
 <meta name="theme-color" content="#0b5f68">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Turnier">
 <link rel="apple-touch-icon" href="bilder/icon-180.png"><link rel="icon" href="bilder/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -82,15 +83,22 @@ details>div{padding-bottom:12px}.num{width:92px!important;text-align:center;font
 .champ{background:#ffd23f;color:#2a2200;border-radius:24px;padding:20px;text-align:center;margin-bottom:14px}.champ b{display:block;font-size:30px;font-weight:900;line-height:1.1;margin:4px 0}.champ svg{width:40px;height:40px}
 @media(min-width:760px){body{background:var(--soft)}#app{background:var(--bg)}}
 .ch button:disabled{opacity:.35;cursor:default}
+/* iPhone vom Home-Bildschirm: Platz für Uhr (oben) und Home-Strich (unten). Fester Farbstreifen hinter der Uhr, sonst legt iOS dort
+   einen hellen, verschwommenen Streifen über den Kopf. Gleiche Einstellung wie in alerts_web (viewport-fit=cover, black-translucent). */
+:root{--so:env(safe-area-inset-top,0px);--su:env(safe-area-inset-bottom,0px)}
+#oben{position:fixed;z-index:6;top:0;left:0;right:0;height:var(--so);background:var(--a);pointer-events:none}
+#app{padding-top:var(--so);padding-bottom:calc(92px + var(--su))}
+.hero{margin-top:calc(-1*var(--so));padding-top:calc(16px + var(--so))}.hero .art{top:calc(var(--so) - 34px)}
+#sheet{max-height:min(88dvh,calc(100dvh - var(--so) - 24px))}#sb{padding-bottom:calc(32px + var(--su))}#toast{bottom:calc(96px + var(--su))}
 </style></head><body>
-<div id="app"><main id="m"></main></div>
+<div id="oben"></div><div id="app"><main id="m"></main></div>
 <nav aria-label="Bereiche"><div id="nav"></div></nav>
 <div id="dim"></div><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="stt"><div id="sh"></div><div id="sb"></div></section>
 <div id="toast" role="status"></div>
 <script src="logik.js"></script><script src="cloud.js"></script>
 <script>
 "use strict";
-const FASSUNG = '27.12.2026 d';
+const FASSUNG = '27.12.2026 e';
 /* Gemeinsamer Speicher aller rizziapps-Apps (cloud/ANLEITUNG.md). Leer = nur auf diesem Gerät. */
 const WORKER_URL = window.TEST_URL ?? 'https://speicher.rjtp6r9s9h.workers.dev/';
 const KEY = 'turnier_v1';
