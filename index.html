@@ -86,7 +86,8 @@ details>div{padding-bottom:12px}.num{width:92px!important;text-align:center;font
 /* iPhone vom Home-Bildschirm: Platz für Uhr (oben) und Home-Strich (unten). Fester Farbstreifen hinter der Uhr, sonst legt iOS dort
    einen hellen, verschwommenen Streifen über den Kopf. Gleiche Einstellung wie in alerts_web (viewport-fit=cover, black-translucent). */
 :root{--so:env(safe-area-inset-top,0px);--su:env(safe-area-inset-bottom,0px)}
-#oben{position:fixed;z-index:6;top:0;left:0;right:0;height:var(--so);background:var(--a);pointer-events:none}
+/* mindestens 8px: Hat iOS die alte Statusleiste gemerkt, ist --so 0, und es färbt die Fläche hinter der Uhr nach diesem Streifen */
+#oben{position:fixed;z-index:6;top:0;left:0;right:0;height:max(8px,var(--so));background:var(--a);pointer-events:none}
 #app{padding-top:var(--so);padding-bottom:calc(92px + var(--su))}
 .hero{margin-top:calc(-1*var(--so));padding-top:calc(16px + var(--so))}.hero .art{top:calc(var(--so) - 34px)}
 #sheet{max-height:min(88dvh,calc(100dvh - var(--so) - 24px))}#sb{padding-bottom:calc(32px + var(--su))}#toast{bottom:calc(96px + var(--su))}
@@ -98,7 +99,7 @@ details>div{padding-bottom:12px}.num{width:92px!important;text-align:center;font
 <script src="logik.js"></script><script src="cloud.js"></script>
 <script>
 "use strict";
-const FASSUNG = '27.12.2026 e';
+const FASSUNG = '27.12.2026 f';
 /* Gemeinsamer Speicher aller rizziapps-Apps (cloud/ANLEITUNG.md). Leer = nur auf diesem Gerät. */
 const WORKER_URL = window.TEST_URL ?? 'https://speicher.rjtp6r9s9h.workers.dev/';
 const KEY = 'turnier_v1';
