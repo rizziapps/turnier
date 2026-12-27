@@ -19,7 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,syste
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--at);outline-offset:2px}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#app{max-width:480px;margin:auto;min-height:100%;padding-bottom:92px;position:relative}
+#app{max-width:480px;margin:auto;min-height:100vh;min-height:100dvh;background:var(--bg);padding-bottom:92px;position:relative}
 main{padding:0 16px}
 h1{font-size:34px;line-height:1.05;letter-spacing:-.02em;font-weight:900;margin:14px 0 16px}
 /* Kopf */
@@ -99,7 +99,7 @@ details>div{padding-bottom:12px}.num{width:92px!important;text-align:center;font
 <script src="logik.js"></script><script src="cloud.js"></script>
 <script>
 "use strict";
-const FASSUNG = '27.12.2026 j';
+const FASSUNG = '27.12.2026 k';
 /* Gemeinsamer Speicher aller rizziapps-Apps (cloud/ANLEITUNG.md). Leer = nur auf diesem Gerät. */
 const WORKER_URL = window.TEST_URL ?? 'https://speicher.rjtp6r9s9h.workers.dev/';
 const KEY = 'turnier_v1';
@@ -400,10 +400,10 @@ sheet.addEventListener('touchend', los); sheet.addEventListener('touchcancel', l
 addEventListener('storage', e => { if (e.key===KEY) { S = laden(); draw(); if (SPIEL && !spiel(SPIEL)) zu(); else frisch(); } });
 
 draw();
-/* Beim Runterziehen zeigt iOS die Farbe von <html>: oben die des Farbstreifens (wie Listen und Recipes), weiter unten die der Seite */
+/* Beim Runterziehen zeigt iOS die Farbe von <body> (deckt es, zählt <html> nicht; darum malt #app den Seitengrund; breiter als #app nie färben): oben die des Farbstreifens (wie Listen und Recipes), weiter unten die der Seite */
 function zugFarbe(){
-  const h = document.documentElement, f = scrollY <= Math.max(0, (h.scrollHeight - innerHeight) / 2) ? getComputedStyle(document.getElementById('oben')).backgroundColor : '';
-  if (h.dataset.zug !== f) { h.dataset.zug = f; h.style.backgroundColor = f; }
+  const h = document.documentElement, f = innerWidth <= 480 && scrollY <= Math.max(0, (h.scrollHeight - innerHeight) / 2) ? getComputedStyle(document.getElementById('oben')).backgroundColor : '';
+  if (h.dataset.zug !== f) { h.dataset.zug = f; h.style.backgroundColor = document.body.style.backgroundColor = f; }
 }
 addEventListener('scroll', zugFarbe, { passive: true }); addEventListener('resize', zugFarbe); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', zugFarbe);
 zugFarbe();
