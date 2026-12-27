@@ -14,7 +14,7 @@
 --a:#0b5f68;--ad:#063f46;--at:light-dark(#0b636c,#5fcdd6);--as:light-dark(#d9eff0,#123b40);--warn:light-dark(#a34700,#ffb46b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html{height:100%}body{min-height:100vh;min-height:100dvh}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--at);outline-offset:2px}
@@ -99,7 +99,7 @@ details>div{padding-bottom:12px}.num{width:92px!important;text-align:center;font
 <script src="logik.js"></script><script src="cloud.js"></script>
 <script>
 "use strict";
-const FASSUNG = '27.12.2026 i';
+const FASSUNG = '27.12.2026 j';
 /* Gemeinsamer Speicher aller rizziapps-Apps (cloud/ANLEITUNG.md). Leer = nur auf diesem Gerät. */
 const WORKER_URL = window.TEST_URL ?? 'https://speicher.rjtp6r9s9h.workers.dev/';
 const KEY = 'turnier_v1';
@@ -400,6 +400,13 @@ sheet.addEventListener('touchend', los); sheet.addEventListener('touchcancel', l
 addEventListener('storage', e => { if (e.key===KEY) { S = laden(); draw(); if (SPIEL && !spiel(SPIEL)) zu(); else frisch(); } });
 
 draw();
+/* Beim Runterziehen zeigt iOS die Farbe von <html>: oben die des Farbstreifens (wie Listen und Recipes), weiter unten die der Seite */
+function zugFarbe(){
+  const h = document.documentElement, f = scrollY <= Math.max(0, (h.scrollHeight - innerHeight) / 2) ? getComputedStyle(document.getElementById('oben')).backgroundColor : '';
+  if (h.dataset.zug !== f) { h.dataset.zug = f; h.style.backgroundColor = f; }
+}
+addEventListener('scroll', zugFarbe, { passive: true }); addEventListener('resize', zugFarbe); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', zugFarbe);
+zugFarbe();
 cloud.start();
 if ('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');
 </script></body></html>
