@@ -23,6 +23,7 @@ Am 27.12.2026 neu gebaut aus `spikeball.html` (strakekine/panini-wm-2026). Die a
 - **Start ganz links in der Leiste** (vom Nutzer: „die Leute gucken immer unten links“), nicht „Turnier“ rechts. Die App öffnet dort,
   oben das nächste Spiel zum Eintragen (`naechstes`), darunter Teams, Regeln, Neu auslosen, Neues Turnier, Speicherung.
 - iPhone: Felder mit Fokus nie neu bauen, ohne Fokus und Cursor zurückzugeben (`frisch`). Kein `viewport-fit=cover`. Kein `confirm()`.
+- App-Symbol (vom Nutzer bestätigt, 27.12.2026): Pokal statt Spikeball-Netz, weil die App für jede Sportart ist.
 
 ## Cloud
 - Vom Nutzer: nie mehr von Hand sichern, soll für alle Apps gelten (die Rezepte-App später). Ein Worker für alle.
