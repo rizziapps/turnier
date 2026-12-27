@@ -1,0 +1,37 @@
+# turnier — Turnierplaner
+
+Nutzer: Laurent (Deutsch, Du-Form, iPhone vom Home-Bildschirm). Repo der Organisation rizziapps, jede App ein eigenes Repo,
+öffentlich wegen GitHub Pages. Änderungen direkt auf `main`. Keine Schlüssel oder Daten committen.
+Am 27.12.2026 neu gebaut aus `spikeball.html` (strakekine/panini-wm-2026). Die alte Datei bleibt dort unverändert stehen.
+**Vorgabe: Funktionen nicht ändern, nur einfacher und schöner** — Kacheln mit Symbolen, Einzelheiten als Karte von unten
+(wie seine App `alerts_web`), Leiste unten. Kein Durchscrollen.
+
+| Datei | Was |
+|---|---|
+| `index.html` | Oberfläche. `FASSUNG` bei jeder Änderung hochzählen |
+| `logik.js` | Spiellogik ohne DOM, zeilengleich aus der alten App; neu nur der Teil ab „neu“ |
+| `cloud.js` | Abgleich mit dem Speicher, ohne DOM, **für alle rizziapps-Apps gleich** (Kopie je Repo, Quelle ist hier) |
+| `cloud/worker.js` | gemeinsamer Speicher (Cloudflare Worker `speicher`, D1-Binding `DB`), `cloud/ANLEITUNG.md` |
+| `sw.js` | offline: erst Netz (3 s), dann Zwischenspeicher. Neue Datei → in `DATEIEN` eintragen |
+
+## Regeln
+- **Ablauf ist eine Wahl** (vom Nutzer, zwei Schalter waren verwirrend): Nur Gruppen / Gruppen, dann K.-o. / Nur K.-o.
+  (`ablauf`, `setAblauf` → alte Felder `mode`, `koAfterGroups`). Was nicht passt, wird nicht gezeigt.
+- **Entscheidungsspiel**: nur wenn nach allen Stufen gleich; zählt nur für die Reihenfolge, blockiert den K.-o.-Start nur, wenn es
+  über den Einzug entscheidet. Kein alphabetischer Stichentscheid. Angeboten erst, wenn die Gruppe fertig gespielt ist (die alte App
+  zeigte den Hinweis schon vor dem ersten Spiel). Einstellungen unter Spielregeln → Weitere Einstellungen.
+- iPhone: Felder mit Fokus nie neu bauen, ohne Fokus und Cursor zurückzugeben (`frisch`). Kein `viewport-fit=cover`. Kein `confirm()`.
+
+## Cloud
+- Vom Nutzer: nie mehr von Hand sichern, soll für alle Apps gelten (die Rezepte-App später). Ein Worker für alle.
+- Konto ohne Name: Rettungscode (20 Zeichen, dauerhaft), Verbindungscode (8 Zeichen, 10 min, einmal), je Gerät ein eigener Schlüssel;
+  in D1 nur Prüfsummen. Das Konto entsteht bei der ersten Änderung. `rizzi_cloud_v1` (localStorage) teilen sich alle Apps
+  derselben Adresse; Safari und Home-Bildschirm haben getrennte Speicher → Verbindungscode.
+- `setzen` schreibt nur auf die bekannte `ver`, sonst Konflikt → `mischen(basis, meins, ihres)` Feld für Feld. `tid` verschieden
+  (neu ausgelost) wird nie gemischt.
+- `WORKER_URL` steht schon auf `https://speicher.rjtp6r9s9h.workers.dev/`. **Stand 27.12.2026: vom Nutzer noch nicht eingerichtet**, bis dahin
+  roter Punkt, gespeichert wird auf dem Gerät. Gegen echtes Cloudflare noch nicht geprüft.
+
+## Tests (alle drei vor jedem Push)
+`node test/logik.mjs` · `node test/cloud.mjs` (beide mit `--gegenprobe`, muss anschlagen) · `node test/oberflaeche.mjs [--bilder ordner]`
+(Playwright, zwei Handys gegen den echten Worker-Code auf nachgebautem D1). Am iPhone noch nicht ausprobiert.

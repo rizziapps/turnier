@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Turnierplaner</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Teams auslosen, Gruppen und K.-o. spielen, nur Ergebnisse eintippen.">
+<meta name="theme-color" content="#0b5f68">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Turnier">
+<link rel="apple-touch-icon" href="bilder/icon-180.png"><link rel="icon" href="bilder/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f2,#151211);--card:light-dark(#fff,#221d1b);--ink:light-dark(#221814,#f7efea);--mut:light-dark(#6d5f58,#b5a59d);--line:light-dark(#e6dfda,#3a312d);--soft:light-dark(#efeae6,#2e2724);--good:light-dark(#1f7a45,#6fd19a);
+--a:#0b5f68;--ad:#063f46;--at:light-dark(#0b636c,#5fcdd6);--as:light-dark(#d9eff0,#123b40);--warn:light-dark(#a34700,#ffb46b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--at);outline-offset:2px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{max-width:480px;margin:auto;min-height:100%;padding-bottom:92px;position:relative}
+main{padding:0 16px}
+h1{font-size:34px;line-height:1.05;letter-spacing:-.02em;font-weight:900;margin:14px 0 16px}
+/* Kopf */
+.hero{background:var(--a);color:#fff;margin:0 -16px 14px;padding:16px 20px 20px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+.hero .art{position:absolute;right:-60px;top:-34px;width:190px;height:190px;opacity:.95}
+.hero .top{display:flex;gap:8px;position:relative}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;background:var(--ad);color:#fff;font-weight:700}
+.hero p{margin:14px 0 0;font-weight:600;position:relative}.hero .big{font-size:42px;font-weight:900;line-height:1.05;letter-spacing:-.02em;position:relative;margin-top:2px;max-width:76%}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border-radius:20px;padding:12px;min-height:92px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:7px 10px;align-content:start;align-items:center;border:1px solid var(--line);transition:scale .12s}
+.tile:active,.go:active{scale:.97}
+.tile .ic{width:36px;height:36px;border-radius:12px}.tile .ic svg{width:21px;height:21px}.ic{width:42px;height:42px;border-radius:14px;background:var(--as);color:var(--at);display:grid;place-items:center;flex:none}
+.tile small{font-size:14px;color:var(--mut);line-height:1.15;font-weight:500}.tile>b{grid-column:1/-1}.tile b{font-size:16px;line-height:1.2;font-weight:800}
+.tile.w{grid-column:1/-1;min-height:0;display:flex;align-items:center;gap:12px}.tile.w small{margin:0;display:block}.tile.w>span:nth-child(2){flex:1}
+.tile .r{color:var(--mut)}
+.go{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;min-height:58px;border-radius:20px;background:var(--a);color:#fff;font-weight:800;font-size:18px;margin:12px 0}
+.go.l{background:var(--soft);color:var(--ink);min-height:48px;font-size:16px;margin:8px 0}
+.go.wh{background:#fff;color:var(--ad);margin:16px 0 0;position:relative}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line)}
+nav div{max-width:480px;margin:auto;display:flex;padding:6px 6px max(6px,calc(env(safe-area-inset-bottom) - 14px))}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--mut);min-height:52px;justify-content:center;border-radius:14px}
+nav .on{color:var(--at);font-weight:800}
+h2{font-size:20px;font-weight:800;margin:22px 0 10px}
+/* Karte von unten */
+#dim{position:fixed;inset:0;background:#0009;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+#sheet{position:fixed;z-index:11;left:0;right:0;bottom:0;max-width:480px;margin:auto;max-height:88dvh;background:var(--bg);border-radius:28px 28px 0 0;display:flex;flex-direction:column;transform:translateY(105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+.open #dim{opacity:1;pointer-events:auto}.open #sheet{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+#sh{padding:10px 20px 12px;touch-action:none}#sh::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+#sh>div{display:flex;align-items:center;gap:12px}#sh b{font-size:22px;font-weight:900;line-height:1.1;display:block}#sh small{font-size:14px;color:var(--mut)}#sh span:nth-child(2){flex:1}
+.x{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+#sb{overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 32px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 16px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row>:first-child{flex:1}.row b{font-variant-numeric:tabular-nums;font-weight:800}.row small,.nt{display:block;font-size:14px;color:var(--mut)}.nt{margin:4px 2px 14px}
+.st{display:flex;align-items:center;gap:6px}.st button{width:44px;height:44px;border-radius:14px;background:var(--as);color:var(--at);font-size:24px;font-weight:700;text-align:center;line-height:1}.st b{min-width:58px;text-align:center;font-size:18px}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.ch button{min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);border:1px solid var(--line);font-weight:600}.ch .on{background:var(--a);border-color:var(--a);color:#fff;font-weight:800}
+.lb{font-weight:700;margin:8px 2px 8px}
+details{border-bottom:1px solid var(--line)}details:last-child{border:0}summary{display:flex;gap:12px;align-items:center;min-height:56px;list-style:none;cursor:pointer;padding:6px 0}summary::-webkit-details-marker{display:none}summary time{width:82px;flex:none;font-weight:800;color:var(--at);font-variant-numeric:tabular-nums;font-size:15px}summary b{flex:1;font-weight:700;line-height:1.2}summary svg{color:var(--mut);transition:rotate .2s}details[open] summary svg{rotate:90deg}details p{margin:0 0 14px 94px;font-size:15px;color:var(--mut)}.dn summary b{color:var(--mut);text-decoration:line-through}
+input[type=text]{width:100%;min-height:50px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+#toast{position:fixed;z-index:30;left:50%;translate:-50% 0;bottom:96px;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:22px;font-weight:600;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:88vw;text-align:center}#toast.s{opacity:1}
+.gm{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px;min-height:72px}.gm span{flex:1;font-weight:700;line-height:1.2}.gm span:last-child{text-align:right}.gm b{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;background:var(--soft);border-radius:12px;padding:6px 10px;white-space:nowrap}.gm b.o{background:var(--a);color:#fff;font-size:15px;padding:10px 12px}
+.gm .lose{color:var(--mut);font-weight:500}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-size:14px;color:var(--mut);text-align:right;font-weight:600;padding:10px 4px}td{text-align:right;padding:14px 4px;border-top:1px solid var(--line);font-weight:600}th:nth-child(2),td:nth-child(2){text-align:left;font-weight:700}td:last-child{font-weight:900;font-size:19px}.up td:first-child{color:var(--good);font-weight:900}
+.sc{display:flex;gap:12px}.sc>div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;text-align:center}.sc strong{display:block;line-height:1.2;min-height:40px}.sc output{display:block;font-size:64px;font-weight:900;line-height:1.1}.sc .st{justify-content:center;gap:10px}.sc .st button{width:58px;height:54px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.dot{width:12px;height:12px;border-radius:50%;background:#9aa;flex:none;display:inline-block}.dot.gut{background:#3ccf7d}.dot.wartet{background:#ffd23f}.dot.fehler,.dot.abgemeldet{background:#ff6b57}
+.hero .pill{position:absolute;right:14px;top:14px;padding:0 12px;z-index:2}
+.hero .big{max-width:68%;overflow-wrap:anywhere}
+.go:disabled{opacity:.45}.warn{color:var(--warn)}
+.gm{text-align:left}.gm small{display:block;font-size:13px;color:var(--mut);font-weight:500}.gm .m{flex:none;text-align:center}.gm .m b{display:inline-block}.gm .m small{margin-top:4px}
+.tie{border-top:1px solid var(--line);padding:12px 0 14px;font-size:15px}
+.scroll{overflow-x:auto}
+.sc input{width:100%;height:84px;border:2px solid var(--line);border-radius:18px;background:var(--bg);text-align:center;font-size:52px;font-weight:900;margin:8px 0 10px;font-variant-numeric:tabular-nums;padding:0}.sc input:focus{border-color:var(--at);outline:0}
+.sc>div{padding:12px}
+.code{font-size:30px;font-weight:900;letter-spacing:.06em;text-align:center;padding:16px 4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.code.k{font-size:22px}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.names span{display:inline-flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding-left:14px;font-weight:600;max-width:100%;overflow-wrap:anywhere}.names button{width:40px;height:44px;display:grid;place-items:center;color:var(--mut)}.names svg{width:18px;height:18px}
+.add{display:flex;gap:8px}.add button{width:56px;height:50px;border-radius:16px;background:var(--a);color:#fff;display:grid;place-items:center;flex:none}
+.wahl{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}.wahl button{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;min-height:64px}.wahl b{display:block;font-weight:800}.wahl small{color:var(--mut);font-size:14px}.wahl .on{border-color:var(--a);background:var(--as)}
+details>div{padding-bottom:12px}.num{width:92px!important;text-align:center;font-weight:800}
+.champ{background:#ffd23f;color:#2a2200;border-radius:24px;padding:20px;text-align:center;margin-bottom:14px}.champ b{display:block;font-size:30px;font-weight:900;line-height:1.1;margin:4px 0}.champ svg{width:40px;height:40px}
+@media(min-width:760px){body{background:var(--soft)}#app{background:var(--bg)}}
+</style></head><body>
+<div id="app"><main id="m"></main></div>
+<nav aria-label="Bereiche"><div id="nav"></div></nav>
+<div id="dim"></div><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="stt"><div id="sh"></div><div id="sb"></div></section>
+<div id="toast" role="status"></div>
+<script src="logik.js"></script><script src="cloud.js"></script>
+<script>
+"use strict";
+const FASSUNG = '27.12.2026 a';
+/* Gemeinsamer Speicher aller rizziapps-Apps (cloud/ANLEITUNG.md). Leer = nur auf diesem Gerät. */
+const WORKER_URL = window.TEST_URL ?? 'https://speicher.rjtp6r9s9h.workers.dev/';
+const KEY = 'turnier_v1';
+const P = {
+  ball:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9c5 3 12 3 17 0M3.5 15c5-3 12-3 17 0',
+  tab:'M3 5h18v14H3zM3 10h18M9 5v14',
+  tree:'M4 5h5v5h6M4 19h5v-5h6v-4M15 12h5',
+  rule:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',
+  ppl:'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2 20c0-8 14-8 14 0M17 11a3 3 0 0 0 0-6M19 20c0-3-1-5-3-6',
+  dice:'M4 4h16v16H4zM8 8h.01M16 16h.01M12 12h.01',
+  cup:'M7 3h10v6a5 5 0 0 1-10 0zM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 14v4M8 21h8',
+  plus:'M12 5v14M5 12h14',
+  x:'M6 6l12 12M18 6L6 18',
+  r:'M9 5l7 7-7 7',
+  check:'M4 12l5 5L20 6',
+  star:'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8z',
+  clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+  save:'M12 3v12M8 11l4 4 4-4M4 17v4h16v-4',
+  share:'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',
+  swap:'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',
+  list:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  cloud:'M7 19a5 5 0 0 1-.5-9.950A6 6 0 0 1 18 10a4.500 4.500 0 0 1-.5 9z',
+  trash:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',
+  phone:'M7 2h10v20H7zM11 18h2',
+  key:'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM11 12l9-9M16 7l3 3'
+};
+const netz=`<svg class="art" viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="96" cy="122" rx="86" ry="62" fill="#063f46"/><ellipse cx="96" cy="112" rx="86" ry="62" fill="#ffd23f"/><ellipse cx="96" cy="112" rx="76" ry="53" fill="#0e7580"/><g stroke="#d6f2f3" stroke-width="1.700" opacity=".8">${[-60,-40,-20,0,20,40,60].map(d=>{const h=53*Math.sqrt(1-(d/76)**2);return `<path d="M${96+d} ${112-h}V${112+h}"/>`}).join('')}${[-36,-18,0,18,36].map(d=>{const w=76*Math.sqrt(1-(d/53)**2);return `<path d="M${96-w} ${112+d}H${96+w}"/>`}).join('')}</g><ellipse cx="86" cy="126" rx="19" ry="8" fill="#063f46" opacity=".6"/><circle cx="82" cy="74" r="25" fill="#ffd23f"/><path d="M62 60a25 25 0 0 1 34-7c-15 0-26 6-34 7z" fill="#fff1a8"/><path d="M58 78q24 10 47-10" fill="none" stroke="#b98a00" stroke-width="2.500"/></svg>`;
+const $ = i => document.getElementById(i);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+
+/* ---------- Stand ---------- */
+function laden(){
+  let r = null; try { r = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  return r && r.phase ? migrate(Object.assign(fresh(), r)) : fresh();
+}
+S = laden();
+let TAB = 'spiele', KARTE = null, SPIEL = null, SATZ = 0, zuletzt = null;
+const merken = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const LEER = kanon(fresh());
+const cloud = Cloud({
+  url: WORKER_URL, app: 'turnier',
+  lesen: () => ({ aktuell: S }),
+  leer: (id, d) => kanon(d) === LEER,
+  schreiben: d => { const alt = S.tid; S = migrate(Object.assign(fresh(), d.aktuell)); merken(); if (SPIEL && S.tid !== alt) zu(); draw(); if (offen()) frisch(); },
+  zeigen: () => { document.querySelectorAll('.dot').forEach(e => { e.className = 'dot ' + cloud.zustand(); }); if (KARTE === 'cloud' && !tippt()) frisch(); }
+});
+function geaendert(){ merken(); cloud.geaendert(); draw(); }
+const tippt = () => $('sheet').contains(document.activeElement) && document.activeElement.matches('input');
+
+/* ---------- Bausteine ---------- */
+const kachel = (id, i, l, b, w) => `<button class="tile${w?' w':''}" data-s="${id}"><span class="ic">${ic(i)}</span>${w ? `<span><small>${l}</small><b>${b}</b></span><span class="r">${ic('r')}</span>` : `<small>${l}</small><b>${b}</b>`}</button>`;
+const chips = (seg, opts, cur) => `<div class="ch" data-seg="${seg}">${opts.map(([v,t]) => `<button data-v="${v}" class="${String(cur)===String(v)?'on':''}" aria-pressed="${String(cur)===String(v)}">${t}</button>`).join('')}</div>`;
+const knopf = (a, i, t, leise, x='') => `<button class="go${leise?' l':''}" data-a="${a}" ${x}>${ic(i)}${t}</button>`;
+const kopf = (a, b) => `<div class="hero">${netz}<button class="pill" data-s="cloud" aria-label="Speicherung: ${cloudKurz()}">${ic('cloud')}<span class="dot ${cloud.zustand()}"></span></button><p style="margin-top:4px">${a}</p><div class="big">${b}</div></div>`;
+const gName = g => S.groups.length > 1 ? 'Gruppe ' + String.fromCharCode(65+g) : 'Gruppe';
+const mz = (n, e, m) => n + ' ' + (n===1 ? e : m);
+const kurz = R => (R.sets===1 ? '1 Satz' : R.sets%2 ? 'Best of '+R.sets : R.sets+' Sätze') + (R.target ? ' bis '+R.target : '');
+
+function zeile(key, info){
+  const sp = spiel(key), n = id => id==null ? '<i>offen</i>' : esc(tname(id));
+  const angefangen = !sp.fertig && (sp.o.s||[]).some(x => x[0]!=='' || x[1]!=='');
+  const mitte = sp.fertig || angefangen ? stand(sp) : 'Eintragen';
+  return `<button class="gm" data-g="${key}" ${sp.offen?'disabled':''}><span class="${sp.ev.w==='b'?'lose':''}">${n(sp.a)}</span><span class="m"><b class="${mitte==='Eintragen'&&!sp.offen?'o':''}">${sp.offen?'–':mitte}</b><small>${angefangen?'läuft noch':sp.ev.drawn?'unentschieden':info||''}</small></span><span class="${sp.ev.w==='a'?'lose':''}">${n(sp.b)}</span></button>`;
+}
+
+/* ---------- Seiten ---------- */
+function reiter(){
+  if (S.phase==='setup') return [];
+  return [...(S.mode==='gruppen' ? [['spiele','ball','Spiele'],['tabelle','tab','Tabelle']] : []), ...(hatKO() ? [['ko','tree','K.-o.']] : []), ['set','rule','Turnier']];
+}
+function seite(){
+  if (S.phase==='setup') return vSetup();
+  return { spiele:vSpiele, tabelle:vTabelle, ko:vKO, set:vSet }[TAB]();
+}
+const teamText = () => S.teamSize===1 ? 'Einzel' : S.teamSize+'er-Teams';
+function ablaufText(){
+  const a = ablauf(), g = mz(S.nGroups,'Gruppe','Gruppen');
+  return a==='ko' ? 'Nur K.‑o.' : a==='g' ? 'Nur '+g : g+', dann K.‑o.';
+}
+function vSetup(){
+  const n = S.players.length, t = anzTeams(), ok = t>=2;
+  return kopf(n ? mz(n,'Teilnehmer','Teilnehmer') : 'Neues Turnier', n ? mz(t,'Team','Teams') : 'Wer spielt mit?')
+    + `<div class="grid">${kachel('tn','ppl','Teilnehmer', n ? mz(n,'Name','Namen') : 'Namen eintragen')}${kachel('tt','dice','Teams',teamText())}${kachel('tm','tree','Ablauf',ablaufText())}${kachel('tr','rule','Spielregeln',kurz(S.mode==='ko'?S.rules.k:S.rules.g))}</div>`
+    + knopf('start','dice', ok?'Auslosen und starten':'Mindestens 2 Teams nötig',0,ok?'':'disabled') + fuss();
+}
+const fuss = () => `<p class="nt" style="text-align:center;margin-top:24px">Fassung ${FASSUNG}</p>`;
+function vSpiele(){
+  const alle = S.gm.map((m,i) => ({ k:'g|'+i, m, i:(S.groups.length>1 ? gName(m.g)+' · ' : '')+'Runde '+(m.r+1) })).sort((a,b) => a.m.r-b.m.r || a.m.g-b.m.g)
+    .concat(S.gd.map((m,i) => ({ k:'d|'+i, m, i:'Entscheidungsspiel' })));
+  const auf = alle.filter(x => !spiel(x.k).fertig), fertig = alle.filter(x => spiel(x.k).fertig);
+  let h = kopf('Gruppenphase', auf.length ? `${fertig.length} von ${alle.length} gespielt` : 'Alles gespielt');
+  if (auf.length) h += '<h2 style="margin-top:4px">Als Nächstes</h2>' + auf.map(x => zeile(x.k,x.i)).join('');
+  else h += S.groups.some((_,g)=>tieBlocks(g)) ? '<p>Ein Gleichstand entscheidet noch, wer weiterkommt.</p>'+knopf('zutab','tab','Zur Tabelle')
+    : hatKO() ? (S.ko ? knopf('zuko','tree','Zur K.-o.-Phase') : knopf('mkko','cup','K.-o.-Phase starten')) : knopf('zutab','tab','Zur Tabelle');
+  if (fertig.length) h += '<h2>Gespielt</h2>' + fertig.map(x => zeile(x.k,x.i)).join('');
+  return h;
+}
+function vTabelle(){
+  const eine = S.groups.length===1, erst = eine ? tableFor(0) : null, saetze = S.rules.g.sets>1;
+  let h = kopf(eine && erst[0].sp ? 'An der Spitze' : 'Gruppenphase', eine && erst[0].sp ? (erst[0].tie ? 'Gleichstand' : esc(erst[0].name)) : 'Tabelle');
+  let gruen = false;
+  S.groups.forEach((_,g) => {
+    const rows = tableFor(g); let q = S.koAfterGroups ? S.qual : 0;
+    if (q>=rows.length || tieBlocks(g)) q = 0;
+    if (q) gruen = true;
+    if (!eine) h += `<h2>${gName(g)}</h2>`;
+    h += `<div class="box"><div class="scroll"><table><thead><tr><th>Pl.</th><th>Team</th><th>Sp.</th>${saetze?'<th>Sätze</th>':''}<th>Diff.</th><th>Pkt.</th></tr></thead><tbody>`
+      + rows.map((r,i) => { const d = r.pf-r.pa; return `<tr class="${i<q?'up':''}"><td>${r.tie && i>0 && rows[i-1].tie===r.tie ? '=' : i+1}</td><td>${esc(r.name)}</td><td>${r.sp}</td>${saetze?`<td>${r.sw}:${r.sl}</td>`:''}<td>${d>0?'+':d<0?'−':''}${Math.abs(d)}</td><td>${r.p}</td></tr>`; }).join('') + '</tbody></table></div>';
+    /* Vor dem ersten Ergebnis ist alles gleich — dann keinen Stichkampf anbieten */
+    if (S.gm.filter(m=>m.g===g).every(m=>matchDone(evalMatch(m.s||[],S.rules.g,false)))) tiesIn(rows).forEach(t => {
+      const neu = !S.gd.some(d => d.g===g && t.ids.includes(d.a) && t.ids.includes(d.b));
+      h += `<div class="tie"><b>Gleichstand auf Platz ${t.von+1}:</b> ${esc(t.namen.join(', '))}. ${tieBlocks(g)?'<span class="warn">Entscheidet, wer weiterkommt.</span>':''}`
+        + (neu ? `<button class="go l" data-a="dec" data-gr="${g}" data-ids="${t.ids.join(',')}">${ic('ball')}Entscheidungsspiel ansetzen</button>` : '<br>Entscheidungsspiel steht unter „Spiele“.') + '</div>';
+    });
+    h += '</div>';
+  });
+  return h + (gruen ? '<p class="nt">Grün: kommt in die K.-o.-Phase.</p>' : '');
+}
+function vKO(){
+  if (!S.ko) {
+    const fertig = allGroupsDone(), rest = S.gm.concat(S.gd).length - S.gm.map((_,i)=>'g|'+i).concat(S.gd.map((_,i)=>'d|'+i)).filter(k=>spiel(k).fertig).length;
+    return kopf('K.-o.-Phase', fertig ? 'Kann losgehen' : rest ? 'Noch '+mz(rest,'Spiel','Spiele') : 'Gleichstand klären')
+      + (fertig ? knopf('mkko','cup','K.-o.-Phase starten') : `<p>${rest ? 'Startet, sobald alle Gruppenspiele eingetragen sind.' : 'Zwei Teams stehen genau gleich, und es geht ums Weiterkommen. In der Tabelle kannst Du ein Entscheidungsspiel ansetzen.'}</p>`+knopf(rest?'zuspiele':'zutab',rest?'ball':'tab',rest?'Zu den Spielen':'Zur Tabelle'));
+  }
+  const res = resolveKO(), n = S.ko.rounds.length;
+  const jetzt = S.ko.rounds.findIndex((r,i) => r.some((_,m) => { const M = res.R[i][m]; return M.w===undefined; }));
+  let h = kopf('K.-o.-Phase', res.champ!=null ? 'Entschieden' : roundName(jetzt<0?n-1:jetzt,n));
+  if (res.champ!=null) h += `<div class="champ">${ic('cup')}<br>Sieger<b>${esc(tname(res.champ))}</b>${res.second!=null?'2. '+esc(tname(res.second)):''}${res.third && res.third.w!==undefined ? ' · 3. '+esc(tname(res.third.w)) : ''}</div>`;
+  S.ko.rounds.forEach((r,i) => {
+    h += `<h2 ${i?'':'style="margin-top:4px"'}>${roundName(i,n)}</h2>` + r.map((_,m) => {
+      const M = res.R[i][m];
+      if (M.a===null || M.b===null) { const t = M.a===null ? M.b : M.a; return `<div class="gm"><span>${t==null?'<i>offen</i>':esc(tname(t))}</span><span>Freilos</span></div>`; }
+      return zeile('k|'+i+'-'+m);
+    }).join('');
+    if (i===n-2 && res.third && res.third.a!=null && res.third.b!=null) h += '<h2>Spiel um Platz 3</h2>' + zeile('t|');
+  });
+  return h;
+}
+function vSet(){
+  return kopf(ablaufText(), mz(S.teams.length,'Team','Teams'))
+    + `<div class="grid">${kachel('teams','ppl','Teams','Wer mit wem')}${kachel('tr','rule','Spielregeln',kurz(S.mode==='ko'?S.rules.k:S.rules.g))}${kachel('neulos','dice','Nochmal mischen','Neu auslosen')}${kachel('neu','plus','Alles auf Anfang','Neues Turnier')}${kachel('cloud','cloud','Speicherung',cloudKurz(),1)}</div>` + fuss();
+}
+function draw(oben){
+  const r = reiter();
+  if (r.length && !r.some(x => x[0]===TAB)) TAB = r[0][0];
+  $('m').innerHTML = seite();
+  document.querySelector('nav').hidden = !r.length;
+  $('nav').innerHTML = r.map(([v,i,l]) => `<button data-tab="${v}" class="${TAB===v?'on':''}" ${TAB===v?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('');
+  if (oben) scrollTo(0,0);
+}
+
+/* ---------- Karten von unten ---------- */
+function regeln(w){
+  const R = S.rules[w], ko = w==='k', need = setsNeeded(R.sets), half = R.sets/2;
+  return `<p class="lb">Sätze (höchstens)</p>${chips('r:'+w+':sets',[1,2,3,4,5].map(x=>[x,x]),R.sets)}<p class="nt" style="margin-top:-6px">${R.sets===1 ? 'Ein Spiel ist ein Satz.' : 'Wer '+need+' Sätze gewinnt, gewinnt das Spiel'+(R.sets%2 ? '.' : `. Bei ${half} : ${half} ${ko?'entscheidet ein Extrasatz.':'ist es unentschieden.'}`)}</p>`
+    + `<div class="row"><span>Ein Satz geht bis<small>leer = ohne Zielwert</small></span><input class="num" type="text" inputmode="numeric" maxlength="3" id="ziel_${w}" data-target="${w}" value="${R.target||''}" aria-label="Ein Satz geht bis"></div>`
+    + `<p class="lb">Zwei Punkte Vorsprung nötig</p>${chips('r:'+w+':two',[[1,'Ja'],[0,'Nein']],R.two?1:0)}`;
+}
+const auf = {};  /* welche Abschnitte in den Regeln offen sind */
+const falt = (id, t, s, b) => `<details data-d="${id}" ${auf[id]?'open':''}><summary><b>${t}<small class="nt" style="margin:0;font-weight:500">${s}</small></b>${ic('r')}</summary><div>${b}</div></details>`;
+const namenHtml = () => S.players.length ? `<div class="names">${S.players.map((p,i) => `<span>${esc(p)}<button data-del="${i}" aria-label="${esc(p)} entfernen">${ic('x')}</button></span>`).join('')}</div>${knopf('namenweg','trash','Alle löschen',1)}` : '<p class="nt">Noch niemand eingetragen.</p>';
+const tnSub = () => mz(S.players.length,'Teilnehmer','Teilnehmer');
+const ZUST = { gut:['Alles gespeichert','Liegt bei Cloudflare.'], wartet:['Wird gespeichert','Auf diesem Gerät ist es schon sicher.'], fehler:['Keine Verbindung','Auf diesem Gerät ist alles gespeichert. Es geht zu Cloudflare, sobald wieder Verbindung da ist.'], abgemeldet:['Nicht verbunden','Dieses Gerät muss neu verbunden werden.'], aus:['Nur auf diesem Gerät','Der Cloud-Speicher ist noch nicht eingerichtet.'] };
+function cloudKurz(){ return ZUST[cloud.zustand()][0]; }
+let CODE = '', FEHLER = '';
+const vierer = c => c.match(/.{1,4}/g).join(' ');
+const KARTEN = {
+  tn: () => ['ppl','Teilnehmer',tnSub(),`<div class="add"><input type="text" id="pname" placeholder="Name" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Name"><button data-a="padd" aria-label="Hinzufügen">${ic('plus')}</button></div><div id="namen">${namenHtml()}</div>`],
+  tt: () => { const n = S.players.length, t = anzTeams(), k = S.teamSize, rest = k===1 ? 0 : n % k;
+    return ['dice','Teams','Werden beim Start gemischt', chips('teamSize',[[1,'Einzel'],[2,'2er-Team'],[3,'3er-Team']],k) + `<p class="nt">Ergibt ${mz(t,'Team','Teams')}.${rest && n>k ? ' '+(rest===1?'1 Spieler bleibt übrig und kommt':rest+' Spieler bleiben übrig und kommen')+' in ein Team dazu.' : ''}</p>`]; },
+  tm: () => { const a = ablauf(), t = anzTeams();
+    return ['tree','Ablauf','So läuft das Turnier', `<div class="wahl" data-seg="ablauf">${[['g','Am Ende zählt die Tabelle.'],['gk','Die Besten jeder Gruppe spielen weiter.'],['ko','Wer verliert, ist raus.']].map(([v,s]) => `<button data-v="${v}" class="${a===v?'on':''}" aria-pressed="${a===v}"><span><b>${ABLAUF[v]}</b><small>${s}</small></span></button>`).join('')}</div>`
+      + (a==='ko' ? '' : `<p class="lb">Wie viele Gruppen?</p>${chips('nGroups',[1,2,3,4].map(x=>[x,x]),S.nGroups)}<p class="nt" style="margin-top:-6px">${S.nGroups===1 ? 'Jeder gegen jeden.' : t ? 'Etwa '+mz(Math.max(1,Math.floor(t/S.nGroups)),'Team','Teams')+' je Gruppe.' : 'In jeder Gruppe spielt jeder gegen jeden.'}</p>`)
+      + (a==='gk' ? `<p class="lb">Wer kommt je Gruppe weiter?</p>${chips('qual',[[1,'Der Erste'],[2,'Die ersten 2'],[4,'Die ersten 4']],S.qual)}` : '')]; },
+  tr: () => ['rule','Spielregeln', S.phase==='setup'?'Für jede Phase eigene':'Änderungen gelten sofort', '<div class="box">'
+      + (S.mode==='gruppen' ? falt('g','Gruppenphase',rulesText(S.rules.g,false),regeln('g')) : '')
+      + (hatKO() ? falt('k','K.-o.-Phase',rulesText(S.rules.k,true),regeln('k')) : '')
+      + (S.mode==='gruppen' ? falt('w','Weitere Einstellungen','Wenn Teams gleich stehen', `<p class="lb">Bei gleichen Punkten zählt zuerst</p>${chips('r:g:sort',[['diff','Differenz'],['h2h','Direkter Vergleich']],S.rules.g.sort)}<p class="nt" style="margin-top:-6px">${S.rules.g.sort==='h2h' ? 'Punkte, direkter Vergleich, dann Satz- und Punktdifferenz.' : 'Punkte, Satzdifferenz, Punktdifferenz, erzielte Punkte, dann direkter Vergleich.'}</p><p class="lb">Entscheidungsspiel</p><p class="nt">Stehen zwei Teams danach immer noch genau gleich, bietet die App ein kurzes Extraspiel an. Es bestimmt nur, wer vorne steht.</p>${regeln('d')}`) : '') + '</div>'],
+  teams: () => ['ppl','Teams',mz(S.teams.length,'Team','Teams'), S.mode==='ko' ? `<div class="box">${S.teams.map(t=>`<div class="row"><span>${esc(t.name)}</span></div>`).join('')}</div>`
+      : S.groups.map((ids,g) => `<p class="lb">${gName(g)}</p><div class="box">${ids.map(id=>`<div class="row"><span>${esc(tname(id))}</span></div>`).join('')}</div>`).join('')],
+  neulos: () => ['dice','Neu auslosen?','Teams und Spielplan werden neu gemischt', '<p>Alle Ergebnisse dieses Turniers gehen dabei verloren.</p>'+knopf('neulos','dice','Neu auslosen')+knopf('zu','x','Abbrechen',1)],
+  neu: () => ['plus','Neues Turnier?','Namen und Regeln bleiben', '<p>Teams und alle Ergebnisse werden gelöscht.</p>'+knopf('neu','plus','Neues Turnier')+knopf('zu','x','Abbrechen',1)],
+  namenweg: () => ['trash','Alle Namen löschen?',tnSub(), knopf('namenwegja','trash','Alle löschen')+knopf('zutn','x','Abbrechen',1)],
+  cloud: () => { const z = cloud.zustand(), k = cloud.konto();
+    return ['cloud','Speicherung',cloudKurz(), `<div class="box"><div class="row"><span><b>${ZUST[z][0]}</b><small>${ZUST[z][1]}</small></span><span class="dot ${z}"></span></div></div>`
+      + (z==='aus' ? '' : (z==='gut' ? '' : knopf('sync','cloud','Jetzt versuchen',1))
+      + (k.rettung ? `<p class="lb">Dein Rettungscode</p><div class="box"><div class="code k">${vierer(k.rettung)}</div></div><p class="nt">Damit bekommst Du alles zurück, auch wenn das iPhone weg ist. Bewahre ihn außerhalb des Handys auf. Er gilt für alle Deine Apps hier.</p>${knopf('kopieren','share','Code kopieren',1)}${k.notiert?'':knopf('notiert','check','Habe ich notiert',1)}`
+        : k.token ? '<p class="lb">Rettungscode</p><p class="nt">Den Code zeigt nur das Gerät, das ihn angelegt hat. Du kannst einen neuen machen, der alte gilt dann nicht mehr.</p>'+knopf('rettung','key','Neuen Rettungscode machen',1) : '')
+      + `<p class="lb">Anderes Gerät verbinden</p>${CODE ? `<div class="box"><div class="code">${vierer(CODE)}</div></div><p class="nt">Auf dem anderen Gerät hier unten eingeben. Gilt 10 Minuten.</p>` : knopf('code','phone','Code anzeigen',1)}`
+      + `<p class="lb">Ich habe einen Code</p><div class="add"><input type="text" id="ccode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code eingeben" aria-label="Code"><button data-a="verbinden" aria-label="Verbinden">${ic('check')}</button></div><p class="nt ${FEHLER?'warn':''}" id="cfehler">${FEHLER || 'Das Turnier auf diesem Gerät wird dann durch das aus der Cloud ersetzt.'}</p>`)]; },
+  spiel: () => { const sp = spiel(SPIEL), typ = SPIEL[0], letzte = sp.zeilen;
+    SATZ = Math.min(SATZ, letzte-1);
+    const v = sp.o.s[SATZ] || ['',''];
+    return ['ball', typ==='d'?'Entscheidungsspiel':'Ergebnis', rulesText(sp.R,sp.ko),
+      (sp.R.sets>1 ? `<div class="ch" id="saetze">${saetzeHtml(sp)}</div>` : '')
+      + `<div class="sc">${[sp.a,sp.b].map((t,j) => `<div><strong>${esc(tname(t))}</strong><input type="text" inputmode="numeric" maxlength="3" id="pkt${j}" data-p="${j}" value="${esc(v[j])}" placeholder="–" aria-label="Punkte ${esc(tname(t))}"><div class="st"><button data-pm="-1" data-j="${j}" aria-label="ein Punkt weniger">−</button><button data-pm="1" data-j="${j}" aria-label="ein Punkt mehr">+</button></div></div>`).join('')}</div><p class="nt" id="hinw" style="min-height:22px;margin-top:12px;text-align:center"></p><div id="weiter"></div>${knopf('spielweg','trash','Ergebnis löschen',1)}`]; }
+};
+const saetzeHtml = sp => Array.from({length:sp.zeilen}, (_,i) => { const x = sp.o.s[i]; return `<button data-satz="${i}" class="${i===SATZ?'on':''}">Satz ${i+1}${x && (x[0]!==''||x[1]!=='') ? ' · '+(x[0]||0)+':'+(x[1]||0) : ''}</button>`; }).join('');
+function spielStand(){
+  const sp = spiel(SPIEL), v = sp.o.s[SATZ] || ['',''], pr = setProblem(v[0],v[1],sp.R), erg = setResult(v[0],v[1],sp.R);
+  if ($('saetze')) $('saetze').innerHTML = saetzeHtml(sp);
+  $('hinw').innerHTML = pr ? `<span class="warn">Satz ${sp.R.sets>1?SATZ+1+' ':''}${pr}</span>` : sp.ev.drawn ? 'Unentschieden' : sp.ev.w ? '<b>'+esc(tname(sp.ev.w==='a'?sp.a:sp.b))+' gewinnt</b>' : '';
+  $('weiter').innerHTML = !sp.fertig && erg && SATZ+1 < sp.zeilen ? `<button class="go" data-satz="${SATZ+1}">${ic('r')}Weiter mit Satz ${SATZ+2}</button>` : knopf('zu','check','Fertig');
+}
+function punkte(j, val, vonFeld){
+  setScore(SPIEL+'|'+SATZ+'|'+(j?'b':'a'), val);
+  if (!vonFeld) { const o = spiel(SPIEL).o.s[SATZ]; if (o[1-j]==='') setScore(SPIEL+'|'+SATZ+'|'+(j?'a':'b'),'0'); [0,1].forEach(q => { $('pkt'+q).value = spiel(SPIEL).o.s[SATZ][q]; }); }
+  geaendert(); spielStand();
+}
+const offen = () => document.body.classList.contains('open');
+function fuellen(){ const [i,t,s,b] = KARTEN[KARTE](); $('sh').innerHTML = `<div><span class="ic">${ic(i)}</span><span><b id="stt">${t}</b><small id="ssub">${s}</small></span><button class="x" data-a="zu" aria-label="Schließen">${ic('x')}</button></div>`; $('sb').innerHTML = b; if (KARTE==='spiel') spielStand(); }
+/* Neu bauen, ohne die Tastatur zu verlieren: ein Feld mit Fokus bekommt ihn samt Cursor zurück */
+function frisch(){
+  if (!KARTE) return;
+  const a = document.activeElement, id = a && a.id, top = $('sb').scrollTop, w = tippt() ? [a.value,a.selectionStart,a.selectionEnd] : null;
+  fuellen(); $('sb').scrollTop = top;
+  if (w && id && $(id)) { const e = $(id); if (id==='pname'||id==='ccode') e.value = w[0]; e.focus({preventScroll:true}); try { e.setSelectionRange(w[1],w[2]); } catch (x) {} }
+}
+function oeffnen(k){ if (!offen()) zuletzt = document.activeElement; KARTE = k; FEHLER = ''; if (k!=='cloud') CODE = ''; fuellen(); $('sb').scrollTop = 0; document.body.classList.add('open'); document.body.style.overflow = 'hidden'; document.querySelector('#sh .x').focus({preventScroll:true}); }
+function zu(){ if (tippt()) document.activeElement.blur(); KARTE = SPIEL = null; CODE = ''; document.body.classList.remove('open'); document.body.style.overflow = ''; $('sheet').style.transform = ''; if (zuletzt && zuletzt.isConnected) zuletzt.focus({preventScroll:true}); }
+let uhr; const melden = t => { $('toast').textContent = t; $('toast').classList.add('s'); clearTimeout(uhr); uhr = setTimeout(() => $('toast').classList.remove('s'), 2200); };
+
+/* ---------- Eingaben ---------- */
+function namenNeu(){ geaendert(); $('namen').innerHTML = namenHtml(); $('ssub').textContent = tnSub(); }
+function dazu(){ const e = $('pname'), v = e.value.trim(); e.focus(); if (!v) return; S.players.push(v); e.value = ''; namenNeu(); }
+const CFEHL = { code_unbekannt:'Diesen Code gibt es nicht.', code_abgelaufen:'Der Code ist abgelaufen, bitte einen neuen anzeigen.' };
+const versuch = async f => { try { await f(); } catch (e) { FEHLER = CFEHL[e.code] || 'Keine Verbindung, bitte später nochmal.'; } if (KARTE==='cloud') frisch(); };
+const TUT = {
+  zu, zutn: () => oeffnen('tn'), padd: dazu, namenweg: () => oeffnen('namenweg'),
+  namenwegja(){ S.players = []; geaendert(); oeffnen('tn'); },
+  start(){ auslosen(); TAB = S.mode==='ko' ? 'ko' : 'spiele'; geaendert(); scrollTo(0,0); },
+  neulos(){ auslosen(); TAB = S.mode==='ko' ? 'ko' : 'spiele'; geaendert(); zu(); scrollTo(0,0); },
+  neu(){ neuesTurnier(); geaendert(); zu(); scrollTo(0,0); },
+  mkko(){ if (!S.ko && allGroupsDone()) S.ko = buildKO(qualifiers()); TAB = 'ko'; geaendert(); scrollTo(0,0); },
+  zuko(){ TAB='ko'; draw(1); }, zutab(){ TAB='tabelle'; draw(1); }, zuspiele(){ TAB='spiele'; draw(1); },
+  dec(b){ entscheidungAnsetzen(+b.dataset.gr, b.dataset.ids.split(',').map(Number)); TAB = 'spiele'; geaendert(); scrollTo(0,0); },
+  spielweg(){ spiel(SPIEL).o.s = []; geaendert(); zu(); melden('Ergebnis gelöscht'); },
+  sync: () => versuch(() => cloud.abgleich()),
+  code: () => versuch(async () => { CODE = await cloud.code(); }),
+  rettung: () => versuch(() => cloud.neueRettung()),
+  notiert(){ cloud.notiert(); frisch(); draw(); },
+  async kopieren(){ try { await navigator.clipboard.writeText(vierer(cloud.konto().rettung)); melden('Code kopiert'); } catch (e) { melden('Kopieren ging nicht, bitte abschreiben'); } },
+  verbinden: () => { const c = $('ccode').value; if (!c.trim()) return; FEHLER = ''; return versuch(async () => { await cloud.anmelden(c); $('ccode').value = ''; $('ccode').blur(); melden('Verbunden'); }); }
+};
+document.addEventListener('click', e => {
+  if (e.target.id==='dim') return zu();
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset, seg = b.parentElement.dataset.seg;
+  if (d.a) TUT[d.a](b);
+  else if (d.tab) { TAB = d.tab; draw(1); }
+  else if (d.s) oeffnen(d.s);
+  else if (d.g) { SPIEL = d.g; const sp = spiel(SPIEL); SATZ = sp.zeilen-1; oeffnen('spiel'); }
+  else if (d.satz) { SATZ = +d.satz; fuellen(); }
+  else if (d.pm) { const j = +d.j, v = num($('pkt'+j).value)||0; punkte(j, String(Math.min(999,Math.max(0,v+ +d.pm)))); }
+  else if (d.del!==undefined) { S.players.splice(+d.del,1); namenNeu(); }
+  else if (seg) {
+    const v = d.v, p = seg.split(':');
+    if (seg==='ablauf') setAblauf(v);
+    else if (p[0]==='r') S.rules[p[1]][p[2]] = p[2]==='two' ? v==='1' : p[2]==='sort' ? v : +v;
+    else S[seg] = +v;
+    geaendert(); frisch();
+    const n = document.querySelector(`#sb [data-seg="${seg}"] [data-v="${v}"]`); if (n) n.focus({preventScroll:true});
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target, z = t.value.replace(/[^0-9]/g,'').slice(0,3);
+  if (t.dataset.p!==undefined) { if (z!==t.value) t.value = z; punkte(+t.dataset.p, z, true); }
+  else if (t.dataset.target) { if (z!==t.value) t.value = z; S.rules[t.dataset.target].target = z===''||+z===0 ? null : +z; geaendert(); t.closest('details').querySelector('summary small').textContent = t.dataset.target==='d' ? 'Wenn Teams gleich stehen' : rulesText(S.rules[t.dataset.target], t.dataset.target==='k'); }
+});
+document.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.d) auf[e.target.dataset.d] = e.target.open; }, true);
+document.addEventListener('keydown', e => {
+  if (e.key==='Enter' && e.target.id==='pname') { e.preventDefault(); dazu(); }
+  if (e.key==='Enter' && e.target.id==='ccode') { e.preventDefault(); TUT.verbinden(); }
+  if (e.key==='Escape' && offen()) zu();
+  if (e.key==='Tab' && offen()) { const q = [...$('sheet').querySelectorAll('button:not(:disabled),input,summary')].filter(x=>x.offsetParent), a = q[0], z = q.at(-1);
+    if (e.shiftKey && document.activeElement===a) { z.focus(); e.preventDefault(); } else if (!e.shiftKey && document.activeElement===z) { a.focus(); e.preventDefault(); } }
+});
+/* ± und Satzknöpfe lassen die Tastatur offen */
+$('sheet').addEventListener('mousedown', e => { if (e.target.closest('[data-pm],[data-a=padd]')) e.preventDefault(); });
+/* Nach unten wischen schließt */
+let y0 = null, dy = 0; const sheet = $('sheet');
+sheet.addEventListener('touchstart', e => { y0 = e.target.closest('#sh') || $('sb').scrollTop<=0 ? e.touches[0].clientY : null; dy = 0; }, {passive:true});
+sheet.addEventListener('touchmove', e => { if (y0==null) return; dy = e.touches[0].clientY-y0; if (dy<0) { y0 = null; dy = 0; sheet.style.transition = sheet.style.transform = ''; return; } sheet.style.transition = 'none'; sheet.style.transform = `translateY(${dy}px)`; }, {passive:true});
+const los = () => { sheet.style.transition = sheet.style.transform = ''; if (dy>100) zu(); y0 = null; dy = 0; };
+sheet.addEventListener('touchend', los); sheet.addEventListener('touchcancel', los);
+/* Zweiter Tab im selben Browser */
+addEventListener('storage', e => { if (e.key===KEY) { S = laden(); draw(); if (SPIEL && !spiel(SPIEL)) zu(); else frisch(); } });
+
+draw();
+cloud.start();
+if ('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');
+</script></body></html>
