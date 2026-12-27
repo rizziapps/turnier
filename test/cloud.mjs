@@ -4,12 +4,12 @@ let src = fs.readFileSync(new URL("../cloud.js", import.meta.url), "utf8");
 if (process.argv.includes("--gegenprobe")) src = src.replace("mischen(d ? d.basis : undefined, l, daten)", "l");
 const env = { DB: fakeD1() }; let fehler = 0; const ok = (b, t) => { if (!b) { fehler++; console.log("✗ " + t); } };
 const ruf = async (was, b) => { const r = await worker.fetch(new Request("https://x/api/" + was, { method: "POST", body: JSON.stringify(b) }), env); return { status: r.status, ...(await r.json()) }; };
-function handy() {
-  const sp = new Map(), h = { netz: true, S: { tid: "", players: [], gm: [] } };
+function handy(app = "turnier", sp = new Map()) {
+  const h = { sp, netz: true, S: { tid: "", players: [], gm: [] } };
   const c = vm.createContext({ console, setTimeout: () => 0, clearTimeout() {}, AbortController, Error, addEventListener() {}, localStorage: { getItem: k => sp.get(k) ?? null, setItem: (k, v) => sp.set(k, v) },
     fetch: async (u, o) => { if (!h.netz) throw new TypeError("offline"); if (h.vor) { const f = h.vor; h.vor = null; await f(u); } return worker.fetch(new Request(u, o), env); } });
   vm.runInContext(src + ";globalThis.Cloud=Cloud;globalThis.mischen=mischen;", c); h.c = c;
-  h.neu = () => h.cloud = c.Cloud({ url: "https://x/", app: "turnier", lesen: () => ({ aktuell: h.S }), leer: (i, d) => !d.tid && !d.players.length, schreiben: d => { h.S = d.aktuell; }, zeigen() {} });
+  h.neu = () => h.cloud = c.Cloud({ url: "https://x/", app, lesen: () => ({ aktuell: h.S }), leer: (i, d) => !d.tid && !d.players.length, schreiben: d => { h.S = d.aktuell; }, zeigen() {} });
   h.neu(); return h;
 }
 const J = JSON.stringify, A = handy(), B = handy();
@@ -39,6 +39,13 @@ ok(B.S.tid === "2" && !B.S.gm[0].s.length && J(A.S) === J(B.S), "Neue Auslosung 
 // Rettungscode auf neuem Handy; neuer Code macht den alten ungültig
 const C = handy(), alt = A.cloud.konto().rettung; await C.cloud.anmelden(alt); ok(J(C.S) === J(A.S), "Rettungscode holt alles zurück");
 await A.cloud.neueRettung(); ok((await ruf("anmelden", { code: alt })).status === 400, "Alter Rettungscode ungültig");
+// Jede App hat ihren eigenen Code, auch auf demselben Gerät (gleicher Speicher)
+const E = handy("backen", A.sp); E.S = { tid: "p", players: ["Pizza"], gm: [] }; await E.cloud.abgleich(); await A.cloud.abgleich();
+ok(E.cloud.konto().rettung && E.cloud.konto().rettung !== A.cloud.konto().rettung && A.cloud.zustand() === "gut", "Zwei Apps, zwei Codes");
+// alter gemeinsamer Schlüssel: die App, die ihn benutzt hat, behält ihn; eine andere fängt ihr eigenes Konto an
+const token = A.cloud.konto().token, rettung = A.cloud.konto().rettung; A.sp.set("rizzi_cloud_v1", A.sp.get("turnier_konto_v1")); A.sp.delete("turnier_konto_v1"); A.sp.delete("backen_konto_v1"); A.sp.delete("backen_cloud_v1");
+A.neu(); E.neu(); await A.cloud.abgleich(); await E.cloud.abgleich();
+ok(A.cloud.konto().token === token && A.cloud.konto().rettung === rettung, "Umstellung: Code bleibt gleich"); ok(E.cloud.konto().token && E.cloud.konto().token !== token, "Umstellung: andere App eigenes Konto");
 // fremde Schlüssel, Unfug, Trennung der Konten
 ok((await ruf("holen", { token: "x".repeat(43), app: "turnier" })).status === 401, "Falscher Schlüssel");
 const D = await ruf("neu", {}); ok((await ruf("holen", { token: D.token, app: "turnier" })).doks.length === 0, "Fremdes Konto sieht nichts");

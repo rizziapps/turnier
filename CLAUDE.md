@@ -33,9 +33,11 @@ Am 27.12.2026 neu gebaut aus `spikeball.html` (strakekine/panini-wm-2026). Die a
 
 ## Cloud
 - Vom Nutzer: nie mehr von Hand sichern, soll für alle Apps gelten (die Rezepte-App später). Ein Worker für alle.
+- **Jede App hat ihren eigenen Code** (vom Nutzer, 27.12.2026): `<app>_konto_v1` in localStorage; der frühere gemeinsame Schlüssel `rizzi_cloud_v1`
+  wird nur noch einmal übernommen, von der App, die ihn benutzt hat.
 - Konto ohne Name: Rettungscode (20 Zeichen, dauerhaft), Verbindungscode (8 Zeichen, 10 min, einmal), je Gerät ein eigener Schlüssel;
-  in D1 nur Prüfsummen. Das Konto entsteht bei der ersten Änderung. `rizzi_cloud_v1` (localStorage) teilen sich alle Apps
-  derselben Adresse; Safari und Home-Bildschirm haben getrennte Speicher → Verbindungscode.
+  in D1 nur Prüfsummen. Das Konto entsteht bei der ersten Änderung. Safari und
+  Home-Bildschirm haben getrennte Speicher → Verbindungscode.
 - `setzen` schreibt nur auf die bekannte `ver`, sonst Konflikt → `mischen(basis, meins, ihres)` Feld für Feld. `tid` verschieden
   (neu ausgelost) wird nie gemischt.
 - `WORKER_URL` steht schon auf `https://speicher.rjtp6r9s9h.workers.dev/`. **Eingerichtet vom Nutzer, am 27.12.2026 live geprüft** (zwei Browser, beide Apps, ein Konto).

@@ -18,11 +18,13 @@ function mischen(b, m, t){
 }
 /* o = { url, app, lesen() → {id: dok}, schreiben({id: dok}), leer(id, dok), zeigen() } */
 function Cloud(o){
-  const KONTO = 'rizzi_cloud_v1', STAND = o.app + '_cloud_v1';
+  const KONTO = o.app + '_konto_v1', ALT = 'rizzi_cloud_v1', STAND = o.app + '_cloud_v1';
   const les = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
   const setz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let konto = les(KONTO), st = les(STAND), laeuft = null, uhr = null, zustand = 'wartet';
   st.doks = st.doks || {};
+  /* Bis 27.12.2026 lag der Schlüssel für alle Apps an einer Stelle. Nur übernehmen, wenn diese App ihn wirklich benutzt hat */
+  if (!konto.token) { const a = les(ALT); if (a.token && st.konto === a.token.slice(0, 8)) { konto = a; setz(KONTO, a); } }
   const sagen = z => { if (z !== zustand) { zustand = z; o.zeigen(); } };
   async function ruf(was, k){
     const ab = new AbortController(), t = setTimeout(() => ab.abort(), 12000);
@@ -44,7 +46,7 @@ function Cloud(o){
     setz(STAND, st);
   }
   async function einmal(){
-    // Ein anderer Tab oder eine andere App derselben Adresse kann das Konto angelegt haben
+    // Ein anderer Tab kann das Konto angelegt haben
     if (!konto.token) konto = les(KONTO);
     if (!konto.token) {
       if (!offen().length) { sagen('gut'); return; }

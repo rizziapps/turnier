@@ -99,7 +99,7 @@ details>div{padding-bottom:12px}.num{width:92px!important;text-align:center;font
 <script src="logik.js"></script><script src="cloud.js"></script>
 <script>
 "use strict";
-const FASSUNG = '27.12.2026 f';
+const FASSUNG = '27.12.2026 g';
 /* Gemeinsamer Speicher aller rizziapps-Apps (cloud/ANLEITUNG.md). Leer = nur auf diesem Gerät. */
 const WORKER_URL = window.TEST_URL ?? 'https://speicher.rjtp6r9s9h.workers.dev/';
 const KEY = 'turnier_v1';
@@ -297,10 +297,10 @@ const KARTEN = {
   cloud: () => { const z = cloud.zustand(), k = cloud.konto();
     return ['cloud','Speicherung',cloudKurz(), `<div class="box"><div class="row"><span><b>${ZUST[z][0]}</b><small>${ZUST[z][1]}</small></span><span class="dot ${z}"></span></div></div>`
       + (z==='aus' ? '' : (z==='gut' ? '' : knopf('sync','cloud','Jetzt versuchen',1))
-      + (k.rettung ? `<p class="lb">Dein Rettungscode</p><div class="box"><div class="code k">${vierer(k.rettung)}</div></div><p class="nt">Damit bekommst Du alles zurück, auch wenn das iPhone weg ist. Bewahre ihn außerhalb des Handys auf. Er gilt für alle Deine Apps hier.</p>${knopf('kopieren','share','Code kopieren',1)}${k.notiert?'':knopf('notiert','check','Habe ich notiert',1)}`
+      + (k.rettung ? `<p class="lb">Dein Rettungscode</p><div class="box"><div class="code k">${vierer(k.rettung)}</div></div><p class="nt">Damit bekommst Du alles zurück, auch wenn das iPhone weg ist. Bewahre ihn außerhalb des Handys auf. Er gilt nur für diese App, jede App hat ihren eigenen.</p>${knopf('kopieren','share','Code kopieren',1)}${k.notiert?'':knopf('notiert','check','Habe ich notiert',1)}`
         : k.token ? '<p class="lb">Rettungscode</p><p class="nt">Den Code zeigt nur das Gerät, das ihn angelegt hat. Du kannst einen neuen machen, der alte gilt dann nicht mehr.</p>'+knopf('rettung','key','Neuen Rettungscode machen',1) : '')
       + `<p class="lb">Anderes Gerät verbinden</p>${CODE ? `<div class="box"><div class="code">${vierer(CODE)}</div></div><p class="nt">Auf dem anderen Gerät hier unten eingeben. Gilt 10 Minuten.</p>` : knopf('code','phone','Code anzeigen',1)}`
-      + `<p class="lb">Ich habe einen Code</p><div class="add"><input type="text" id="ccode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code eingeben" aria-label="Code"><button data-a="verbinden" aria-label="Verbinden">${ic('check')}</button></div><p class="nt ${FEHLER?'warn':''}" id="cfehler">${FEHLER || 'Das Turnier auf diesem Gerät wird dann durch das aus der Cloud ersetzt.'}</p>`)]; },
+      + `<p class="lb">Ich habe einen Code</p><div class="add"><input type="text" id="ccode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code eingeben" aria-label="Code"><button data-a="verbinden" aria-label="Verbinden">${ic('check')}</button></div><p class="nt ${FEHLER?'warn':''}" id="cfehler">${FEHLER || 'Liegt unter dem Code schon ein Turnier, ersetzt es das auf diesem Gerät.'}</p>`)]; },
   spiel: () => { const sp = spiel(SPIEL), typ = SPIEL[0], letzte = sp.zeilen;
     SATZ = Math.min(SATZ, letzte-1);
     const v = sp.o.s[SATZ] || ['',''];
