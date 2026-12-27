@@ -20,6 +20,8 @@ Am 27.12.2026 neu gebaut aus `spikeball.html` (strakekine/panini-wm-2026). Die a
 - **Entscheidungsspiel**: nur wenn nach allen Stufen gleich; zählt nur für die Reihenfolge, blockiert den K.-o.-Start nur, wenn es
   über den Einzug entscheidet. Kein alphabetischer Stichentscheid. Angeboten erst, wenn die Gruppe fertig gespielt ist (die alte App
   zeigte den Hinweis schon vor dem ersten Spiel). Einstellungen unter Spielregeln → Weitere Einstellungen.
+- **Start ganz links in der Leiste** (vom Nutzer: „die Leute gucken immer unten links“), nicht „Turnier“ rechts. Die App öffnet dort,
+  oben das nächste Spiel zum Eintragen (`naechstes`), darunter Teams, Regeln, Neu auslosen, Neues Turnier, Speicherung.
 - iPhone: Felder mit Fokus nie neu bauen, ohne Fokus und Cursor zurückzugeben (`frisch`). Kein `viewport-fit=cover`. Kein `confirm()`.
 
 ## Cloud

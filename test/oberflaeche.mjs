@@ -37,12 +37,12 @@ try {
   await p.click(".gm"); await p.waitForTimeout(320); await p.click("#pkt0"); await p.keyboard.type("15"); ok(await p.evaluate(() => document.activeElement.id === "pkt0"), "Fokus bleibt beim Tippen");
   await p.click("#pkt1"); await p.keyboard.type("14"); ok(/Vorsprung/.test(await p.innerText("#hinw")), "15:14 zählt nicht");
   await p.click("[data-j='1'][data-pm='-1']"); ok(/gewinnt/.test(await p.innerText("#hinw")) && await p.inputValue("#pkt1") === "13", "Minus: 15:13 gilt"); await bild(p, "ergebnis"); await breit(p, "Ergebnis"); await p.click("#weiter [data-a=zu]"); await p.waitForTimeout(320);
-  ok(/1 von 6/.test(await p.innerText(".hero")), "Zähler"); await p.reload(); ok(/1 von 6/.test(await p.innerText(".hero")), "Nach Neuladen noch da");
+  ok(/1 von 6/.test(await p.innerText(".hero")), "Zähler"); await p.reload(); ok(await p.evaluate(() => TAB === 'start' && document.querySelector('nav button').textContent === 'Start') && await p.locator('.gm').count() === 1, 'Öffnet auf Start (links) mit dem nächsten Spiel'); await p.waitForFunction(() => document.querySelector('.ck').textContent === 'Alles gespeichert'); await bild(p, 'start'); await breit(p, 'Start'); await p.click('[data-tab=spiele]'); ok(/1 von 6/.test(await p.innerText(".hero")), "Nach Neuladen noch da");
   // Zweites Handy
   await auf(p, "cloud"); await p.click("[data-a=code]"); await p.waitForSelector(".code:not(.k)"); await bild(p, "cloud"); await breit(p, "Cloud");
   const code = await p.innerText(".code:not(.k)"); await zu(p);
   const q = await handy({ colorScheme: "dark" }); await auf(q, "cloud"); await q.fill("#ccode", "falsch12"); await q.click("[data-a=verbinden]"); await q.waitForFunction(() => /gibt es nicht/.test(cfehler.textContent));
-  await q.fill("#ccode", code); await q.click("[data-a=verbinden]"); await q.waitForFunction(() => S.phase === "turnier"); await zu(q); ok(/1 von 6/.test(await q.innerText(".hero")), "Zweites Handy zeigt das Turnier"); await bild(q, "dunkel");
+  await q.fill("#ccode", code); await q.click("[data-a=verbinden]"); await q.waitForFunction(() => S.phase === "turnier"); await zu(q); await q.click('[data-tab=spiele]'); ok(/1 von 6/.test(await q.innerText(".hero")), "Zweites Handy zeigt das Turnier"); await bild(q, "dunkel");
   // beide füllen den Rest: A die geraden, B die ungeraden Spiele
   for (const [x, r] of [[p, 0], [q, 1]]) await x.evaluate(async r => { S.gm.forEach((m, i) => { if (i % 2 === r && !m.s.length) m.s = [m.a < m.b ? ["15", String(m.b)] : [String(m.a), "15"]]; }); geaendert(); await cloud.abgleich(); }, r);
   await p.evaluate(() => cloud.abgleich()); ok(/Alles gespielt/.test(await p.innerText(".hero")), "Ergebnisse beider Handys zusammen");
@@ -50,7 +50,7 @@ try {
   await p.click(".gm"); await p.waitForTimeout(320);
   for (const s of [["21", "10"], ["10", "21"], ["21", "19"]]) { await p.fill("#pkt0", s[0]); await p.fill("#pkt1", s[1]); const w = p.locator("#weiter [data-satz]"); if (await w.count()) await w.click(); }
   ok(/gewinnt/.test(await p.innerText("#hinw")), "Best of 3 entschieden"); await bild(p, "saetze"); await breit(p, "Sätze"); await zu(p); ok(/Sieger/.test(await p.innerText("#m")), "Sieger steht da"); await bild(p, "sieger");
-  await p.click("[data-tab=set]"); await bild(p, "turnier"); for (const k of ["teams", "tr", "neulos"]) { await auf(p, k); await breit(p, k); await zu(p); }
+  await p.click("[data-tab=start]"); ok(/Sieger ansehen/.test(await p.innerText("#m")), "Start: Sieger"); await bild(p, "turnier"); for (const k of ["teams", "tr", "neulos"]) { await auf(p, k); await breit(p, k); await zu(p); }
   await auf(p, "neu"); await p.click("#sb [data-a=neu]"); ok(await p.evaluate(() => S.phase === "setup" && S.players.length === 8), "Neues Turnier behält Namen");
   // Gleichstand
   await p.waitForTimeout(320); await p.evaluate(() => { S.teamSize = 1; S.players = ["A", "B", "C"]; S.nGroups = 1; S.qual = 1; auslosen(); S.gm.forEach(m => { m.s = [(m.b - m.a + 3) % 3 === 1 ? ["15", "9"] : ["9", "15"]]; }); geaendert(); });

@@ -89,11 +89,12 @@ details>div{padding-bottom:12px}.num{width:92px!important;text-align:center;font
 <script src="logik.js"></script><script src="cloud.js"></script>
 <script>
 "use strict";
-const FASSUNG = '27.12.2026 a';
+const FASSUNG = '27.12.2026 b';
 /* Gemeinsamer Speicher aller rizziapps-Apps (cloud/ANLEITUNG.md). Leer = nur auf diesem Gerät. */
 const WORKER_URL = window.TEST_URL ?? 'https://speicher.rjtp6r9s9h.workers.dev/';
 const KEY = 'turnier_v1';
 const P = {
+  home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
   ball:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9c5 3 12 3 17 0M3.5 15c5-3 12-3 17 0',
   tab:'M3 5h18v14H3zM3 10h18M9 5v14',
   tree:'M4 5h5v5h6M4 19h5v-5h6v-4M15 12h5',
@@ -127,7 +128,7 @@ function laden(){
   return r && r.phase ? migrate(Object.assign(fresh(), r)) : fresh();
 }
 S = laden();
-let TAB = 'spiele', KARTE = null, SPIEL = null, SATZ = 0, zuletzt = null;
+let TAB = 'start', KARTE = null, SPIEL = null, SATZ = 0, zuletzt = null;
 const merken = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const LEER = kanon(fresh());
 const cloud = Cloud({
@@ -135,7 +136,7 @@ const cloud = Cloud({
   lesen: () => ({ aktuell: S }),
   leer: (id, d) => kanon(d) === LEER,
   schreiben: d => { const alt = S.tid; S = migrate(Object.assign(fresh(), d.aktuell)); merken(); if (SPIEL && S.tid !== alt) zu(); draw(); if (offen()) frisch(); },
-  zeigen: () => { document.querySelectorAll('.dot').forEach(e => { e.className = 'dot ' + cloud.zustand(); }); if (KARTE === 'cloud' && !tippt()) frisch(); }
+  zeigen: () => { document.querySelectorAll('.dot').forEach(e => { e.className = 'dot ' + cloud.zustand(); }); document.querySelectorAll('.ck').forEach(e => { e.textContent = cloudKurz(); }); if (KARTE === 'cloud' && !tippt()) frisch(); }
 });
 function geaendert(){ merken(); cloud.geaendert(); draw(); }
 const tippt = () => $('sheet').contains(document.activeElement) && document.activeElement.matches('input');
@@ -159,11 +160,11 @@ function zeile(key, info){
 /* ---------- Seiten ---------- */
 function reiter(){
   if (S.phase==='setup') return [];
-  return [...(S.mode==='gruppen' ? [['spiele','ball','Spiele'],['tabelle','tab','Tabelle']] : []), ...(hatKO() ? [['ko','tree','K.-o.']] : []), ['set','rule','Turnier']];
+  return [['start','home','Start'], ...(S.mode==='gruppen' ? [['spiele','ball','Spiele'],['tabelle','tab','Tabelle']] : []), ...(hatKO() ? [['ko','tree','K.-o.']] : [])];
 }
 function seite(){
   if (S.phase==='setup') return vSetup();
-  return { spiele:vSpiele, tabelle:vTabelle, ko:vKO, set:vSet }[TAB]();
+  return { spiele:vSpiele, tabelle:vTabelle, ko:vKO, start:vStart }[TAB]();
 }
 const teamText = () => S.teamSize===1 ? 'Einzel' : S.teamSize+'er-Teams';
 function ablaufText(){
@@ -229,9 +230,18 @@ function vKO(){
   });
   return h;
 }
-function vSet(){
-  return kopf(ablaufText(), mz(S.teams.length,'Team','Teams'))
-    + `<div class="grid">${kachel('teams','ppl','Teams','Wer mit wem')}${kachel('tr','rule','Spielregeln',kurz(S.mode==='ko'?S.rules.k:S.rules.g))}${kachel('neulos','dice','Nochmal mischen','Neu auslosen')}${kachel('neu','plus','Alles auf Anfang','Neues Turnier')}${kachel('cloud','cloud','Speicherung',cloudKurz(),1)}</div>` + fuss();
+/* Das nächste Spiel, das sich eintragen lässt */
+function naechstes(){
+  const k = S.gm.map((m,i) => ['g|'+i,m.r]).sort((a,b) => a[1]-b[1]).map(x => x[0]).concat(S.gd.map((_,i) => 'd|'+i));
+  if (S.ko) { S.ko.rounds.forEach((r,i) => { if (i===S.ko.rounds.length-1 && i>0) k.push('t|'); r.forEach((_,m) => k.push('k|'+i+'-'+m)); }); }
+  return k.find(x => { const sp = spiel(x); return !sp.offen && !sp.fertig; });
+}
+function vStart(){
+  const n = naechstes(), sieger = S.ko && resolveKO().champ;
+  return kopf(ablaufText(), sieger!=null ? 'Turnier entschieden' : mz(S.teams.length,'Team','Teams'))
+    + (sieger!=null && !n ? knopf('zuko','cup','Sieger ansehen') : n ? '<h2 style="margin-top:4px">Als Nächstes</h2>'+zeile(n)+'<div style="height:8px"></div>'
+      : hatKO() ? knopf('zuko','tree','Weiter zur K.-o.-Phase') : knopf('zutab','tab','Zur Tabelle'))
+    + `<div class="grid">${kachel('teams','ppl','Teams','Wer mit wem')}${kachel('tr','rule','Spielregeln',kurz(S.mode==='ko'?S.rules.k:S.rules.g))}${kachel('neulos','dice','Nochmal mischen','Neu auslosen')}${kachel('neu','plus','Alles auf Anfang','Neues Turnier')}${kachel('cloud','cloud','Speicherung','<span class="ck">'+cloudKurz()+'</span>',1)}</div>` + fuss();
 }
 function draw(oben){
   const r = reiter();
