@@ -32,8 +32,7 @@ Am 27.12.2026 neu gebaut aus `spikeball.html` (strakekine/panini-wm-2026). Die a
   derselben Adresse; Safari und Home-Bildschirm haben getrennte Speicher → Verbindungscode.
 - `setzen` schreibt nur auf die bekannte `ver`, sonst Konflikt → `mischen(basis, meins, ihres)` Feld für Feld. `tid` verschieden
   (neu ausgelost) wird nie gemischt.
-- `WORKER_URL` steht schon auf `https://speicher.rjtp6r9s9h.workers.dev/`. **Stand 27.12.2026: vom Nutzer noch nicht eingerichtet**, bis dahin
-  roter Punkt, gespeichert wird auf dem Gerät. Gegen echtes Cloudflare noch nicht geprüft.
+- `WORKER_URL` steht schon auf `https://speicher.rjtp6r9s9h.workers.dev/`. **Eingerichtet vom Nutzer, am 27.12.2026 live geprüft** (zwei Browser, beide Apps, ein Konto).
 
 ## Tests (alle drei vor jedem Push)
 `node test/logik.mjs` · `node test/cloud.mjs` (beide mit `--gegenprobe`, muss anschlagen) · `node test/oberflaeche.mjs [--bilder ordner]`
