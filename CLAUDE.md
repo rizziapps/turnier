@@ -46,3 +46,16 @@ Am 27.12.2026 neu gebaut aus `spikeball.html` (strakekine/panini-wm-2026). Die a
 ## Tests (alle drei vor jedem Push)
 `node test/logik.mjs` · `node test/cloud.mjs` (beide mit `--gegenprobe`, muss anschlagen) · `node test/oberflaeche.mjs [--bilder ordner]`
 (Playwright, zwei Handys gegen den echten Worker-Code auf nachgebautem D1). Am iPhone noch nicht ausprobiert.
+
+## iPhone: Farbe hinter der Uhr und beim Ziehen (Rezept, auch für neue Apps)
+Vom Nutzer am iPhone bestätigt (27.12.2026, hell und dunkel). Nach vielen Fehlversuchen so, nicht neu ausprobieren:
+1. Kein `apple-mobile-web-app-status-bar-style: black-translucent`. iOS liest das nur beim Ablegen auf dem Home-Bildschirm;
+   alles andere hier wirkt nach Schließen und Öffnen, **neu ablegen ist dann nicht nötig**.
+2. Oben ein fester Kasten in Kopffarbe (`#oben`: `position:fixed`, volle Breite, höher als 10px, deckend). Aus ihm nimmt iOS die Farbe.
+3. Nichts Festes darf darüber liegen, auch nichts Unsichtbares: Ein `#dim` mit `opacity:0` machte die Fläche grau.
+   Geschlossen `visibility:hidden`, offen erst unterhalb von `#oben` beginnen.
+4. Wechselt die Farbe (Seite, Pizza/Brot), `#oben` neu einsetzen (`replaceWith(cloneNode())`), sonst liest iOS sie nicht neu.
+5. Lücke beim Runterziehen: Farbe von **`body`** (nur `html` half nicht). `zugFarbe()` setzt oben die Kopffarbe, weiter unten
+   keine; den Seitengrund malt `#app`. Nur bis 480px Breite, sonst werden am Computer die Ränder bunt.
+6. Kein Browser hier zeigt das. Tests prüfen nur die Regeln; Aussehen immer per Bild vom Nutzer bestätigen lassen und vorher nach der
+   Fassung unten in der App schauen. Ist die ganze Seite einfarbig (Listen, Recipes), fällt das Problem gar nicht auf.
