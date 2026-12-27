@@ -81,6 +81,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{f
 details>div{padding-bottom:12px}.num{width:92px!important;text-align:center;font-weight:800}
 .champ{background:#ffd23f;color:#2a2200;border-radius:24px;padding:20px;text-align:center;margin-bottom:14px}.champ b{display:block;font-size:30px;font-weight:900;line-height:1.1;margin:4px 0}.champ svg{width:40px;height:40px}
 @media(min-width:760px){body{background:var(--soft)}#app{background:var(--bg)}}
+.ch button:disabled{opacity:.35;cursor:default}
 </style></head><body>
 <div id="app"><main id="m"></main></div>
 <nav aria-label="Bereiche"><div id="nav"></div></nav>
@@ -89,7 +90,7 @@ details>div{padding-bottom:12px}.num{width:92px!important;text-align:center;font
 <script src="logik.js"></script><script src="cloud.js"></script>
 <script>
 "use strict";
-const FASSUNG = '27.12.2026 c';
+const FASSUNG = '27.12.2026 d';
 /* Gemeinsamer Speicher aller rizziapps-Apps (cloud/ANLEITUNG.md). Leer = nur auf diesem Gerät. */
 const WORKER_URL = window.TEST_URL ?? 'https://speicher.rjtp6r9s9h.workers.dev/';
 const KEY = 'turnier_v1';
@@ -143,7 +144,7 @@ const tippt = () => $('sheet').contains(document.activeElement) && document.acti
 
 /* ---------- Bausteine ---------- */
 const kachel = (id, i, l, b, w) => `<button class="tile${w?' w':''}" data-s="${id}"><span class="ic">${ic(i)}</span>${w ? `<span><small>${l}</small><b>${b}</b></span><span class="r">${ic('r')}</span>` : `<small>${l}</small><b>${b}</b>`}</button>`;
-const chips = (seg, opts, cur) => `<div class="ch" data-seg="${seg}">${opts.map(([v,t]) => `<button data-v="${v}" class="${String(cur)===String(v)?'on':''}" aria-pressed="${String(cur)===String(v)}">${t}</button>`).join('')}</div>`;
+const chips = (seg, opts, cur) => `<div class="ch" data-seg="${seg}">${opts.map(([v,t,geht=true]) => `<button data-v="${v}" ${geht?'':'disabled'} class="${String(cur)===String(v)?'on':''}" aria-pressed="${String(cur)===String(v)}">${t}</button>`).join('')}</div>`;
 const knopf = (a, i, t, leise, x='') => `<button class="go${leise?' l':''}" data-a="${a}" ${x}>${ic(i)}${t}</button>`;
 const kopf = (a, b) => `<div class="hero">${netz}<button class="pill" data-s="cloud" aria-label="Speicherung: ${cloudKurz()}">${ic('cloud')}<span class="dot ${cloud.zustand()}"></span></button><p style="margin-top:4px">${a}</p><div class="big">${b}</div></div>`;
 const gName = g => S.groups.length > 1 ? 'Gruppe ' + String.fromCharCode(65+g) : 'Gruppe';
@@ -168,7 +169,7 @@ function seite(){
 }
 const teamText = () => S.teamSize===1 ? 'Einzel' : S.teamSize+'er-Teams';
 function ablaufText(){
-  const a = ablauf(), g = mz(S.nGroups,'Gruppe','Gruppen');
+  const a = ablauf(), g = mz(gruppenZahl(),'Gruppe','Gruppen');
   return a==='ko' ? 'Nur K.‑o.' : a==='g' ? 'Nur '+g : g+', dann K.‑o.';
 }
 function vSetup(){
@@ -270,11 +271,11 @@ const vierer = c => c.match(/.{1,4}/g).join(' ');
 const KARTEN = {
   tn: () => ['ppl','Teilnehmer',tnSub(),`<div class="add"><input type="text" id="pname" placeholder="Name" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Name"><button data-a="padd" aria-label="Hinzufügen">${ic('plus')}</button></div><div id="namen">${namenHtml()}</div>`],
   tt: () => { const n = S.players.length, t = anzTeams(), k = S.teamSize, rest = k===1 ? 0 : n % k;
-    return ['dice','Teams','Werden beim Start gemischt', chips('teamSize',[[1,'Einzel'],[2,'2er-Team'],[3,'3er-Team']],k) + `<p class="nt">Ergibt ${mz(t,'Team','Teams')}.${rest && n>k ? ' '+(rest===1?'1 Spieler bleibt übrig und kommt':rest+' Spieler bleiben übrig und kommen')+' in ein Team dazu.' : ''}</p>`]; },
-  tm: () => { const a = ablauf(), t = anzTeams();
+    return ['dice','Teams','Werden beim Start gemischt', chips('teamSize',[[1,'Einzel'],[2,'2er-Team',teamGeht(2)],[3,'3er-Team',teamGeht(3)]],k) + `<p class="nt">${teamGeht(k) ? 'Ergibt '+mz(t,'Team','Teams')+'.' : 'Dafür brauchst Du mindestens '+2*k+' Namen.'}${rest && n>k && teamGeht(k) ? ' '+(rest===1?'1 Spieler bleibt übrig und kommt':rest+' Spieler bleiben übrig und kommen')+' in ein Team dazu.' : ''}</p>`]; },
+  tm: () => { const a = ablauf(), t = anzTeams(), G = gruppenZahl(), nochG = [2,3,4].find(x => !gruppenGeht(x));
     return ['tree','Ablauf','So läuft das Turnier', `<div class="wahl" data-seg="ablauf">${[['g','Am Ende zählt die Tabelle.'],['gk','Die Besten jeder Gruppe spielen weiter.'],['ko','Wer verliert, ist raus.']].map(([v,s]) => `<button data-v="${v}" class="${a===v?'on':''}" aria-pressed="${a===v}"><span><b>${ABLAUF[v]}</b><small>${s}</small></span></button>`).join('')}</div>`
-      + (a==='ko' ? '' : `<p class="lb">Wie viele Gruppen?</p>${chips('nGroups',[1,2,3,4].map(x=>[x,x]),S.nGroups)}<p class="nt" style="margin-top:-6px">${S.nGroups===1 ? 'Jeder gegen jeden.' : t ? 'Etwa '+mz(Math.max(1,Math.floor(t/S.nGroups)),'Team','Teams')+' je Gruppe.' : 'In jeder Gruppe spielt jeder gegen jeden.'}</p>`)
-      + (a==='gk' ? `<p class="lb">Wer kommt je Gruppe weiter?</p>${chips('qual',[[1,'Der Erste'],[2,'Die ersten 2'],[4,'Die ersten 4']],S.qual)}` : '')]; },
+      + (a==='ko' ? '' : `<p class="lb">Wie viele Gruppen?</p>${chips('nGroups',[1,2,3,4].map(x=>[x,x,gruppenGeht(x)]),G)}<p class="nt" style="margin-top:-6px">${G===1 ? 'Jeder gegen jeden.' : t ? 'Etwa '+mz(Math.floor(t/G),'Team','Teams')+' je Gruppe.' : 'In jeder Gruppe spielt jeder gegen jeden.'}${nochG ? ' '+nochG+' Gruppen gehen ab '+2*nochG+' Teams.' : ''}</p>`)
+      + (a==='gk' ? `<p class="lb">Wer kommt je Gruppe weiter?</p>${chips('qual',[[1,'Der Erste',weiterGeht(1)],[2,'Die ersten 2',weiterGeht(2)],[4,'Die ersten 4',weiterGeht(4)]],weiterZahl())}` : '')]; },
   tr: () => ['rule','Spielregeln', S.phase==='setup'?'Für jede Phase eigene':'Änderungen gelten sofort', '<div class="box">'
       + (S.mode==='gruppen' ? falt('g','Gruppenphase',rulesText(S.rules.g,false),regeln('g')) : '')
       + (hatKO() ? falt('k','K.-o.-Phase',rulesText(S.rules.k,true),regeln('k')) : '')

@@ -17,6 +17,8 @@ Am 27.12.2026 neu gebaut aus `spikeball.html` (strakekine/panini-wm-2026). Die a
 ## Regeln
 - **Ablauf ist eine Wahl** (vom Nutzer, zwei Schalter waren verwirrend): Nur Gruppen / Gruppen, dann K.-o. / Nur K.-o.
   (`ablauf`, `setAblauf` → alte Felder `mode`, `koAfterGroups`). Was nicht passt, wird nicht gezeigt.
+- **Nur Mögliches ist antippbar** (vom Nutzer: 4 Gruppen bei 2 Spielern): Gruppen ab 2 Teams je Gruppe, Weiterkommen höchstens die
+  kleinste Gruppe und zusammen mindestens zwei, Teamgröße ab zwei Teams. Der Rest ist grau, mit Satz, ab wann er geht.
 - **Entscheidungsspiel**: nur wenn nach allen Stufen gleich; zählt nur für die Reihenfolge, blockiert den K.-o.-Start nur, wenn es
   über den Einzug entscheidet. Kein alphabetischer Stichentscheid. Angeboten erst, wenn die Gruppe fertig gespielt ist (die alte App
   zeigte den Hinweis schon vor dem ersten Spiel). Einstellungen unter Spielregeln → Weitere Einstellungen.

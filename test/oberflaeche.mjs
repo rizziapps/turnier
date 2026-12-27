@@ -55,6 +55,11 @@ try {
   // Gleichstand
   await p.waitForTimeout(320); await p.evaluate(() => { S.teamSize = 1; S.players = ["A", "B", "C"]; S.nGroups = 1; S.qual = 1; auslosen(); S.gm.forEach(m => { m.s = [(m.b - m.a + 3) % 3 === 1 ? ["15", "9"] : ["9", "15"]]; }); geaendert(); });
   await p.click("[data-tab=tabelle]"); await bild(p, "gleichstand"); await p.click("[data-a=dec]"); ok(/Entscheidungsspiel/.test(await p.innerText("#m")), "Entscheidungsspiel steht unter Spiele");
+  // Zwei Spieler: nur Mögliches antippbar
+  await p.evaluate(() => { neuesTurnier(); S.teamSize = 1; S.nGroups = 4; S.players = ["Mia", "Tom"]; setAblauf("gk"); geaendert(); }); await auf(p, "tm");
+  ok(await p.$$eval("[data-seg=nGroups] button:not([disabled]), [data-seg=qual] button:not([disabled])", b => b.map(x => x.textContent + (x.className ? "*" : "")).join()) === "1*,Die ersten 2*", "2 Spieler: nur 1 Gruppe wählbar"); await bild(p, "zwei-spieler"); await breit(p, "zwei"); await zu(p);
+  await auf(p, "tt"); ok(await p.locator("[data-seg=teamSize] button[disabled]").count() === 2, "2 Spieler: nur Einzel wählbar"); await bild(p, "zwei-teams"); await zu(p);
+  await p.click("[data-a=start]"); ok(await p.evaluate(() => S.groups.length === 1 && S.gm.length === 1), "startet mit einem Spiel");
   // Namen mit Sonderzeichen bleiben Text
   await p.evaluate(() => { neuesTurnier(); S.players = ['<img src=x onerror="window.boes=1">', "O'Neil"]; geaendert(); }); await auf(p, "tn"); ok(!(await p.evaluate(() => window.boes)) && await p.locator("#sb img").count() === 0, "Namen werden nicht ausgeführt");
 } catch (e) { ok(false, e.message.split("\n").slice(0, 4).join(" ")); }

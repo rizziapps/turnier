@@ -318,7 +318,16 @@ function setAblauf(v){ S.mode = v==='ko' ? 'ko' : 'gruppen'; if(v!=='ko') S.koAf
 const hatKO = () => ablauf()!=='g';
 const anzTeams = () => S.teamSize===1 ? S.players.length : S.players.length ? Math.max(1, Math.floor(S.players.length/S.teamSize)) : 0;
 
+/* Nur anbieten, was mit den eingetragenen Namen geht (Nutzer, 27.12.2026: 4 Gruppen bei 2 Spielern). Ohne Namen ist alles
+   offen. S.nGroups und S.qual sind der Wunsch, gruppenZahl() und weiterZahl() das, was damit wirklich gespielt wird. */
+const teamGeht = k => !S.players.length || S.players.length >= 2*k;
+const gruppenGeht = g => { const t = anzTeams(); return g===1 || !t || t >= 2*g; };
+const gruppenZahl = () => { let g = S.nGroups; while(!gruppenGeht(g)) g--; return g; };
+/* höchstens so viele, wie in der kleinsten Gruppe sind; und zusammen mindestens zwei, sonst gibt es kein Spiel */
+const weiterGeht = q => { const t = anzTeams(), g = gruppenZahl(); return g*q >= 2 && (!t || q <= Math.max(2, Math.floor(t/g))); };
+const weiterZahl = () => [4,2,1].find(q=> q<=S.qual && weiterGeht(q)) || 2;
 function auslosen(){
+  S.nGroups = gruppenZahl(); S.qual = weiterZahl();
   S.tid = neueTid();
   S.teams = makeTeams();
   S.ko = null; S.gm = []; S.gd = []; S.groups = [];

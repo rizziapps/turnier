@@ -22,6 +22,12 @@ r("S.koAfterGroups=false"); ok(r("allGroupsDone()"), "Nur Gruppen: Gleichstand b
 r("entscheidungAnsetzen(0,tableFor(0).map(x=>x.id))"); ok(r("S.gd.length") === 3, "Drei Entscheidungsspiele");
 r("S.gd.forEach(m=>{ m.s=[m.a<m.b?['11','2']:['2','11']]; })");
 ok(r("allGroupsDone()") && r("tableFor(0)[0].id") === 0 && r("tableFor(0)[0].p") === 2, "Entscheidung bestimmt nur die Reihenfolge");
+// Nur anbieten, was mit den Namen geht (Einzel: Name = Team)
+const wahl = n => { neu(n, { nGroups: 4, qual: 4 }); r("S.teamSize=1"); return r("[[1,2,3,4].filter(gruppenGeht).join(''), gruppenZahl()].join(' ')"); };
+for (const [n, soll] of [[0, "1234 4"], [2, "1 1"], [3, "1 1"], [4, "12 2"], [6, "123 3"], [8, "1234 4"]]) ok(wahl(n) === soll, n + " Teams: Gruppen " + wahl(n));
+const weiter = (n, g) => { neu(n, { nGroups: g, qual: 4 }); r("S.teamSize=1"); return r("[1,2,4].filter(weiterGeht).join('')"); };
+for (const [n, g, soll] of [[2, 1, "2"], [4, 1, "24"], [4, 2, "12"], [8, 2, "124"], [7, 2, "12"], [8, 4, "12"]]) ok(weiter(n, g) === soll, `${n} Teams, ${g} Gruppen: weiter ${weiter(n, g)}`);
+neu(2, {}); ok(r("[1,2,3].filter(teamGeht).join('')") === "1", "2 Namen: nur Einzel"); neu(6, {}); ok(r("[1,2,3].filter(teamGeht).join('')") === "123", "6 Namen: alle Teamgrößen");
 // Zufällige Turniere bis zum Sieger
 for (let n = 2; n <= 17; n++) for (const a of ["g", "gk", "ko"]) for (const g of [1, 3]) {
   neu(n, { nGroups: g, qual: n % 3 ? 2 : 4 }); r(`setAblauf('${a}')`); r("auslosen()");
