@@ -24,11 +24,10 @@ Am 27.12.2026 neu gebaut aus `spikeball.html` (strakekine/panini-wm-2026). Die a
   zeigte den Hinweis schon vor dem ersten Spiel). Einstellungen unter Spielregeln → Weitere Einstellungen.
 - **Start ganz links in der Leiste** (vom Nutzer: „die Leute gucken immer unten links“), nicht „Turnier“ rechts. Die App öffnet dort,
   oben das nächste Spiel zum Eintragen (`naechstes`), darunter Teams, Regeln, Neu auslosen, Neues Turnier, Speicherung.
-- iPhone: Felder mit Fokus nie neu bauen, ohne Fokus und Cursor zurückzugeben (`frisch`). Kein `confirm()`. `viewport-fit=cover` + `black-translucent` + Abstände `--so`/`--su`
-  + Farbstreifen `#oben` gehören zusammen (wie in `alerts_web`, dort am Gerät gut). Ohne cover: verschwommener heller Streifen hinter
-  der Uhr und Home-Strich auf der Leiste (Screenshot vom Nutzer, 27.12.2026). Der Statusleisten-Stil
-  wird vermutlich nur beim Ablegen auf dem Home-Bildschirm gelesen: bei schon abgelegten Apps blieb `--so` 0, darum ist `#oben` mindestens 8px hoch
-  (iOS soll die Farbe davon nehmen; am iPhone noch nicht bestätigt).
+- iPhone: Felder mit Fokus nie neu bauen, ohne Fokus und Cursor zurückzugeben (`frisch`). Kein `confirm()`. `viewport-fit=cover` + Abstände `--so`/`--su` + fester
+  Farbstreifen `#oben` gehören zusammen. **Nie `apple-mobile-web-app-status-bar-style: black-translucent`** (am iPhone des Nutzers ausprobiert:
+  heller Schleier über dem Kopf) und `#oben` immer **höher als 10px**, deckend, volle Breite: nur dann malt iOS die Fläche hinter der Uhr in
+  dieser Farbe statt zu verwischen (Regeln: github.com/rexdotsh/ios-pwa-top-blur). Den Statusleisten-Stil liest iOS nur beim Ablegen.
 - App-Symbol (vom Nutzer bestätigt, 27.12.2026): Pokal statt Spikeball-Netz, weil die App für jede Sportart ist.
 
 ## Cloud

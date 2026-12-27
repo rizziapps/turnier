@@ -5,7 +5,6 @@
 <meta name="description" content="Teams auslosen, Gruppen und K.-o. spielen, nur Ergebnisse eintippen.">
 <meta name="theme-color" content="#0b5f68">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Turnier">
 <link rel="apple-touch-icon" href="bilder/icon-180.png"><link rel="icon" href="bilder/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -67,7 +66,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{f
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .dot{width:12px;height:12px;border-radius:50%;background:#9aa;flex:none;display:inline-block}.dot.gut{background:#3ccf7d}.dot.wartet{background:#ffd23f}.dot.fehler,.dot.abgemeldet{background:#ff6b57}
-.hero .pill{position:absolute;right:14px;top:14px;padding:0 12px;z-index:2}
+.hero .pill{position:absolute;right:14px;top:calc(16px + var(--so));padding:0 12px;z-index:2}
 .hero .big{max-width:68%;overflow-wrap:anywhere}
 .go:disabled{opacity:.45}.warn{color:var(--warn)}
 .gm{text-align:left}.gm small{display:block;font-size:13px;color:var(--mut);font-weight:500}.gm .m{flex:none;text-align:center}.gm .m b{display:inline-block}.gm .m small{margin-top:4px}
@@ -83,11 +82,12 @@ details>div{padding-bottom:12px}.num{width:92px!important;text-align:center;font
 .champ{background:#ffd23f;color:#2a2200;border-radius:24px;padding:20px;text-align:center;margin-bottom:14px}.champ b{display:block;font-size:30px;font-weight:900;line-height:1.1;margin:4px 0}.champ svg{width:40px;height:40px}
 @media(min-width:760px){body{background:var(--soft)}#app{background:var(--bg)}}
 .ch button:disabled{opacity:.35;cursor:default}
-/* iPhone vom Home-Bildschirm: Platz für Uhr (oben) und Home-Strich (unten). Fester Farbstreifen hinter der Uhr, sonst legt iOS dort
-   einen hellen, verschwommenen Streifen über den Kopf. Gleiche Einstellung wie in alerts_web (viewport-fit=cover, black-translucent). */
+/* iPhone vom Home-Bildschirm: Platz für Uhr (oben) und Home-Strich (unten). */
 :root{--so:env(safe-area-inset-top,0px);--su:env(safe-area-inset-bottom,0px)}
-/* mindestens 8px: Hat iOS die alte Statusleiste gemerkt, ist --so 0, und es färbt die Fläche hinter der Uhr nach diesem Streifen */
-#oben{position:fixed;z-index:6;top:0;left:0;right:0;height:max(8px,var(--so));background:var(--a);pointer-events:none}
+/* Uhr oben: Seit iOS 26 legt das iPhone dort einen verschwommenen Schleier hin, außer es findet am oberen Rand ein festes, deckendes Element
+   über die ganze Breite mit MEHR als 10px Höhe — dann malt es die Fläche in dessen Farbe. Nur ohne black-translucent. Quelle:
+   github.com/rexdotsh/ios-pwa-top-blur. --so ist dabei 0, der Rest rechnet trotzdem damit (ältere Symbole, Safari). */
+#oben{position:fixed;z-index:6;top:0;left:0;right:0;height:max(12px,var(--so));background:var(--a);pointer-events:none}
 #app{padding-top:var(--so);padding-bottom:calc(92px + var(--su))}
 .hero{margin-top:calc(-1*var(--so));padding-top:calc(16px + var(--so))}.hero .art{top:calc(var(--so) - 34px)}
 #sheet{max-height:min(88dvh,calc(100dvh - var(--so) - 24px))}#sb{padding-bottom:calc(32px + var(--su))}#toast{bottom:calc(96px + var(--su))}
@@ -99,7 +99,7 @@ details>div{padding-bottom:12px}.num{width:92px!important;text-align:center;font
 <script src="logik.js"></script><script src="cloud.js"></script>
 <script>
 "use strict";
-const FASSUNG = '27.12.2026 g';
+const FASSUNG = '27.12.2026 h';
 /* Gemeinsamer Speicher aller rizziapps-Apps (cloud/ANLEITUNG.md). Leer = nur auf diesem Gerät. */
 const WORKER_URL = window.TEST_URL ?? 'https://speicher.rjtp6r9s9h.workers.dev/';
 const KEY = 'turnier_v1';

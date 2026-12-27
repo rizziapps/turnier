@@ -22,6 +22,9 @@ const auf = async (p, k) => { await p.click(`[data-s=${k}]`); await p.waitForTim
 const breit = async (p, w) => ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById("sb").scrollWidth <= document.getElementById("sb").clientWidth), "zu breit: " + w);
 try {
   const p = await handy(); await bild(p, "leer");
+  // Uhr am iPhone: fester, deckender Streifen über 10px, kein black-translucent (sonst legt iOS einen Schleier darüber)
+  ok(await p.evaluate(() => { const o = document.getElementById("oben"), r = o.getBoundingClientRect(), c = getComputedStyle(o); return c.position === "fixed" && r.top === 0 && r.height > 10 && r.width >= innerWidth && /^rgb\(/.test(c.backgroundColor) && !document.querySelector("[content=black-translucent]"); }), "Farbstreifen hinter der Uhr");
+  for (const so of ["0px", "62px"]) ok(await p.evaluate(so => { document.documentElement.style.setProperty("--so", so); const r = document.querySelector("[data-s=cloud]").getBoundingClientRect(), o = document.getElementById("oben").getBoundingClientRect(); document.documentElement.style.removeProperty("--so"); return r.top >= o.bottom; }, so), "Wolke nicht unter dem Farbstreifen " + so);
   ok(await p.isDisabled("[data-a=start]"), "Ohne Teams kein Start"); await auf(p, "tn"); await p.click("#pname");
   for (const n of ["Mia", "Tom", "Jan", "Lea", "Ben", "Ida", "Max", "Zoe"]) { await p.keyboard.type(n); await p.keyboard.press("Enter"); }
   ok(await p.evaluate(() => S.players.length === 8 && document.activeElement.id === "pname"), "8 Namen, Tastatur bleibt offen"); await bild(p, "namen"); await zu(p);
